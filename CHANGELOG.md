@@ -39,3 +39,24 @@ All notable changes to Harmonica Coach, in plain language.
   else in the app uses the network.
 - No video URLs are shipped — every video in the library is one a real
   person pasted in on their own device.
+
+## v0.3 (first release) — `releases/HarmonicaCoach-v0.3.apk`
+- **Practice mode:** pick a note, play it on a real harmonica, and get
+  live plain-language feedback (e.g. "Right in the pocket!" or "A little
+  low — relax your mouth slightly"), with an optional technical cents
+  reading. Ungraded — just try it, available any time.
+- A pure-Dart YIN pitch detector, written and tested for this app (no
+  third-party pitch-detection package), with a noise gate so silence/
+  background noise is never reported as a note, and a narrowed search
+  range to guard against octave errors.
+- Maps the detected pitch to the nearest harmonica hole/breath using the
+  existing harp config, plus the deviation in cents.
+- RECORD_AUDIO permission requested only the first time Practice mode's
+  "Start listening" is tapped — audio is analysed in memory and never
+  saved or sent anywhere.
+- 280+ automated synthetic-signal tests: all 20 notes, offsets of ±10,
+  ±25 and ±45 cents (plus exactly on pitch), with and without added
+  background noise — the proof this cloud build environment can give
+  without a real microphone.
+- See `releases/RELEASE_NOTES.md` for the full "how to check this on
+  your phone" list.

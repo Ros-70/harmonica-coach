@@ -4,6 +4,12 @@
          title/thumbnail, and playing an embedded video. Nothing else in
          this app uses the network. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Added in v0.3, for practice mode's listening feature only. The
+         app asks Android for this permission the first time the player
+         taps "start listening" in practice mode — never at launch — and
+         audio is analysed in memory only; it is never saved or sent
+         anywhere (see CLAUDE.md's privacy rules). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="Harmonica Coach"
         android:name="${applicationName}"

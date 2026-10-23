@@ -101,4 +101,18 @@ void main() {
     expect(find.text('No videos filed for this node yet'), findsOneWidget);
     expect(find.text('Add a video'), findsOneWidget);
   });
+
+  testWidgets('practice tab is reachable and shows a target note, unlocked', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Practice'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Practice mode'), findsOneWidget);
+    expect(find.text('Start listening'), findsOneWidget);
+    expect(find.text('Hole 1 blow'), findsOneWidget);
+  });
 }

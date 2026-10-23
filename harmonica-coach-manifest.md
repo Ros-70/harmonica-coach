@@ -13,7 +13,9 @@
   on a 10-hole diatonic harmonica, using a guided skill tree, hand-curated
   content, and a listening engine that hears what you play and gives objective
   feedback.
-- **Status:** v0.1 and v0.2 built and checked (internal checkpoints); building v0.3 next
+- **Status:** v0.3 released (`releases/HarmonicaCoach-v0.3.apk`) — v0.1
+  through v0.3 built as one development, per the build brief. Next
+  development (not started): v0.4 + v1.0.
 - **Date started:** 23 October 2026
 - **Last updated:** 23 October 2026
 
@@ -81,9 +83,10 @@
     `.close()`, not the old `initialVideoId`/`flags`/`.dispose()` API
     that its own README quick-start still shows at the time of writing),
     `url_launcher`.
-  - Reserved for v0.3: an audio-capture package (`record`, most likely) —
-    pitch detection itself is planned as pure Dart (YIN/MPM), not a
-    package, per the build brief.
+  - v0.3: `record` 7.x for raw PCM microphone capture. Pitch detection
+    itself (`lib/services/pitch/yin_pitch_detector.dart`) is pure Dart —
+    a YIN implementation written and tested for this app, per the build
+    brief, not a third-party pitch-detection package.
 - **Signing:** one dedicated sideload keystore, committed (repo is
   private) at `android/app/sideload-keystore.jks`, wired via
   `android/key.properties`. Must be reused for every future build —
@@ -115,6 +118,19 @@
   - `lib/services/ingestion_service.dart` — the "paste → check" half of
     the content pipeline (URL parsing + oEmbed fetch); "file" is
     `ProgressRepository.addContentItem`.
+  - `lib/services/pitch/yin_pitch_detector.dart` — the pure-Dart YIN
+    pitch detector (v0.3), with a noise gate and a narrowed frequency
+    search range as its main octave-error defence.
+  - `lib/services/pitch/practice_engine.dart` — ties the detector,
+    `HarpConfig.nearestTone`, and `feedback_tiers.dart`'s plain-language
+    text together into one `PracticeReading` the UI can show.
+  - `lib/services/audio_capture_service.dart` — wraps the `record`
+    package into a stream of normalised sample windows.
+  - `lib/features/practice/practice_mode_screen.dart` — the Practice
+    tab; ungraded, available any time, no lock.
+  - `test/support/synthetic_signal.dart` — generates the sine/
+    harmonic-rich/noisy test signals `test/yin_pitch_detector_test.dart`
+    uses for its 280+ cases (no real microphone needed/available here).
   - `scripts/setup_toolchain.sh` — idempotent Flutter + Android SDK
     installer for a fresh cloud session.
   - `scripts/run_flutter_tests.sh` — test runner wrapper that works
@@ -134,16 +150,22 @@
   pitch detection) → emulator → physical device with a real harmonica
 - **Emulator/device used:** Pixel 4a emulator (Android 15, API 35); OnePlus 12
 - **What has been tested and works:**
-  - `flutter analyze`: clean, no issues (as of v0.2).
-  - Unit tests (24 as of v0.2): harp frequency→cents math and
+  - `flutter analyze`: clean, no issues (through v0.3).
+  - Unit tests (306 as of v0.3): harp frequency→cents math and
     nearest-tone lookup; the "what to practise next" suggestion rule;
-    YouTube link/id parsing (watch URLs, youtu.be, Shorts, embed links,
-    bare ids, invalid input).
-  - Widget tests (4 as of v0.2): home screen shows the suggestion card;
-    skill-tree screen lists all 6 nodes; a node's detail screen shows
-    the empty-videos gap prompt.
-  - `flutter build apk --release`: succeeds both times, output verified
+    YouTube link/id parsing; and 280+ synthetic-signal pitch-detection
+    tests — all 20 notes, offsets of exactly on pitch and ±10/±25/±45
+    cents, with and without added background noise, asserting correct
+    hole/breath and cents within tolerance (±5 cents clean, ±12 noisy).
+  - Widget tests (5 as of v0.3): home suggestion card; skill-tree list;
+    a node's empty-videos gap prompt; Practice tab renders unlocked
+    with a target note and "Start listening".
+  - `flutter build apk --release`: succeeds every time, output verified
     signed with the sideload keystore (not debug).
+  - **Not tested:** real microphone input (no mic in this cloud
+    container) — synthetic signals are the proof per the build brief.
+    The owner must test Practice mode with a real harmonica; see
+    `releases/RELEASE_NOTES.md`'s checklist.
   - Not yet tested on an actual emulator/device — this cloud session has
     no display; the owner should sideload the v0.3 APK (at the end of
     this development) onto the Pixel 4a emulator and the OnePlus 12.
@@ -180,26 +202,42 @@
 | 2026-10-23 | Widget tests verified via `scripts/run_flutter_tests.sh` (watches test output) rather than plain `flutter test` | In this container, the headless `flutter_tester` engine hangs during its own process shutdown after every widget test finishes and passes — confirmed harmless (produces a zombie, not ongoing work) but would otherwise look like a stuck build. |
 | 2026-10-23 | Content levels (v0.2) are a simple two-value enum: beginner / intermediate | Matches how a beginner actually describes a video ("this one's for beginners") rather than a formal curriculum grade; easy to extend later if it proves too coarse. |
 | 2026-10-23 | Vetting checklist answers are stored but never block saving a video | The checklist is the beginner's own judgement call, not a gate the app enforces — matches the "curated-first, not autonomous" philosophy from the very first decisions log entry. |
+| 2026-10-23 | Pitch detection: hand-written pure-Dart YIN, not McLeod (MPM) or a package | YIN is well documented and reliable for one monophonic note at a time (exactly what harmonica practice needs); writing it directly (per the build brief) avoids pulling in a DSP package of uncertain Flutter-compatibility. |
+| 2026-10-23 | Octave-error defence is a narrowed frequency search range (180 Hz-2300 Hz), not extra harmonic analysis | Simpler and sufficient: nearly every octave-error candidate for a harmonica note falls outside the instrument's actual playable range, so restricting the search range rules them out structurally. |
+| 2026-10-23 | `HarpConfig.nearestTone` takes an optional `preferWhenTied` tie-breaker | Hole 2 draw and hole 3 blow are tuned to the exact same pitch (G4) on a real Richter-tuned harmonica — pitch alone can never tell them apart. Practice mode always knows which hole it's listening for, so it passes that as the tie-break rather than guessing. |
+| 2026-10-23 | Practice mode is ungraded with no history/storage yet | Matches the build brief exactly: test mode (scored, with history) is v0.4, not v0.3. Keeps the feature set honest about what's actually been built. |
 
 ## 8. Next session — start here
-- **Where we left off:** v0.1 built, checked (`flutter analyze` clean, 13
-  tests pass, release APK builds and is correctly signed), and committed
-  as a checkpoint. Building v0.2 (curated content library) next, in the
-  same session, per the build brief's "build v0.1 through v0.3 as one
-  development" instruction.
-- **Next 1–3 tasks (this development, continuing now):**
-  1. v0.2: ingestion pipeline, YouTube oEmbed fetch, guided filing,
-     vetting checklist draft, empty content slots, checkpoint.
-  2. v0.3: listening engine (pure-Dart pitch detection) + practice mode,
-     synthetic-tone automated tests, release APK + release notes.
-  3. (Next *development*, not this one): v0.4 (test mode + adaptive
-     scheduling) and v1.0 (bend detection) — see the build brief and
-     Section 2 of this manifest's build order.
+- **Where we left off:** v0.1, v0.2 and v0.3 all built, checked, and
+  released as planned — `releases/HarmonicaCoach-v0.3.apk` is the
+  deliverable for this development. This development is **done**.
+- **Next development (build v0.4 + v1.0, when asked to start it):**
+  1. v0.4 — Phase 4: scored test mode (short sequences of target notes
+     per node, score accuracy + steadiness, store every result) and
+     adaptive scheduling (extend
+     `lib/services/scheduling_service.dart`'s `suggestNextPractice` to
+     weight nodes/notes with weaker or older scores — a simple,
+     documented spaced-repetition rule, explained in plain language in
+     the README once built). Show test history per node.
+  2. v1.0 — Phase 5: bend-accuracy detection, extending the *same*
+     `PracticeEngine`/`YinPitchDetector` — `HoleTone.bendStepsSemitones`
+     already has the bend-depth data this needs, unused until now.
+     Extend the synthetic tests to cover every bend target in Section 3
+     of the build brief. Bending practice/tests live under the Bending
+     node, unlocking after Clean Single Notes.
+  3. Keep storage additive: add new Hive models/boxes (e.g.
+     `TestAttempt`) alongside the existing `SkillNodeProgress`/
+     `ProgressNote`/`ContentItem`/`AppSettings` ones rather than
+     reworking them.
 - **Anything I (the developer) need to do manually:**
-  - Review `CONTENT_CHECKLIST_DRAFT.md` once v0.2 is built.
-  - Install the v0.3 APK (end of this development) on the Pixel 4a
-    emulator and the OnePlus 12; test every feature by hand, especially
-    practice mode with a real harmonica.
+  - **Review `CONTENT_CHECKLIST_DRAFT.md`** — it's draft wording, not
+    final.
+  - **Install `releases/HarmonicaCoach-v0.3.apk`** on the Pixel 4a
+    emulator and the OnePlus 12, and go through
+    `releases/RELEASE_NOTES.md`'s checklist — especially Practice mode
+    with a real harmonica, which this cloud session could not test
+    (no microphone here; synthetic-signal automated tests are the
+    proof instead).
   - This cloud session developed on branch `ccr-ca9d52a3-qdqb6h` (a
     session-environment requirement) rather than directly on `main` —
     merge it to `main` if you want `main` to have this code.

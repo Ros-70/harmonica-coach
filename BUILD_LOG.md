@@ -3,66 +3,84 @@
 Read this file first in any new or resumed session. It says where things
 stand, right now, in plain language.
 
-## Current version: v0.2 complete (internal checkpoint) — starting v0.3
+## Current version: v0.3 released — this development is done
 
 ## Status
-v0.1 and v0.2 are both built, tested, and build into a release APK. Per
-the build brief, these are internal checkpoints only: the APK is **not**
-published until the final v0.3 release.
+v0.1 through v0.3 are built, tested, and released as one APK:
+`releases/HarmonicaCoach-v0.3.apk`. This matches the build brief's scope
+exactly — v0.1/v0.2 were internal checkpoints only, v0.3 is the one
+published release. **The next development is v0.4 + v1.0** (see "Next",
+below) — do not start it unless asked; this file exists so that session
+can pick up cleanly when it does.
 
-## Done
-- v0.1: skill tree (6 nodes), progress timeline, practice notes,
-  scheduling suggestion + optional reminder, glossary, passive
-  onboarding, settings. See CHANGELOG.md for detail.
-- v0.2: curated content library — paste-a-link ingestion pipeline
-  (`lib/services/ingestion_service.dart`), YouTube oEmbed metadata
-  fetch, guided filing screen (node/level/harp key + optional vetting
-  checklist), per-node video slots with a gap-driven "add a video"
-  prompt when empty, embedded playback (`youtube_player_flutter`) with
-  an "open in YouTube app" fallback (`url_launcher`). INTERNET
-  permission added for exactly these two features.
-- `CONTENT_CHECKLIST_DRAFT.md` written at the repo root — **the owner
-  should review this.**
-- Checks run and passing for both v0.1 and v0.2:
-  - `flutter analyze` — no issues.
-  - `flutter test` — all tests pass (as of v0.2: 24 unit tests + 4
-    widget tests). **Known container quirk, not an app bug:** the
-    headless widget-test engine (`flutter_tester`) reliably finishes
-    every test but then hangs during its own process shutdown instead
-    of exiting. Worked around with `scripts/run_flutter_tests.sh`, which
-    watches the test output instead of waiting on the process to exit.
-    Use `flutter test test/harp_config_test.dart
-    test/scheduling_service_test.dart test/ingestion_service_test.dart`
-    for the pure-Dart tests (exits cleanly on its own) and `bash
-    scripts/run_flutter_tests.sh test/widget_smoke_test.dart`
-    separately for the widget tests — plain `flutter test` on the whole
-    suite can appear to hang.
-  - `flutter build apk --release` — succeeds; verified signed with the
-    sideload keystore both times.
-  - Maven Central still occasionally returns `429 Too Many Requests`
-    through this container's shared network egress on a build's first
-    Gradle attempt (new dependencies trigger a bigger download burst).
-    Flutter's own automatic retry has resolved it both times so far — if
-    it doesn't, wait ~30-60s and run the build again.
+## Done (all three phases)
+- v0.1 — skill tree (6 nodes, original lessons), progress timeline,
+  practice notes, "what to practise next" suggestion + optional daily
+  reminder, glossary with first-mention links, passive onboarding,
+  settings.
+- v0.2 — curated content library: paste-a-link ingestion pipeline,
+  YouTube oEmbed metadata fetch, guided filing (node/level/harp key),
+  beginner vetting checklist (draft at `CONTENT_CHECKLIST_DRAFT.md` —
+  **owner should review this**), per-node video slots with a
+  gap-driven prompt, embedded playback with an "open in YouTube app"
+  fallback. INTERNET permission added for exactly these two features.
+- v0.3 — listening engine + practice mode: a pure-Dart YIN pitch
+  detector (`lib/services/pitch/yin_pitch_detector.dart`, written and
+  tested here, not a third-party package), with a noise gate and a
+  narrowed frequency search range to guard against octave errors.
+  Maps detected pitch to nearest hole/breath + cents using the existing
+  harp config. Plain-language feedback by default
+  (`lib/services/pitch/feedback_tiers.dart`), technical cents reading
+  behind a Settings toggle. Practice mode screen, available any time
+  (no lock), microphone permission requested only on first "Start
+  listening" tap. RECORD_AUDIO permission added for exactly this.
 
-## Next
-1. Build v0.3 (Phase 3 — listening engine + practice mode): pure-Dart
-   pitch detection (YIN or MPM), frequency → hole/breath/cents mapping
-   using the existing `HarpConfig`, plain-language feedback with a
-   technical-cents toggle (`AppSettings.showTechnicalFeedback` already
-   exists from v0.1), practice mode screen, and the **required**
-   synthetic-signal automated tests (all 20 notes, several cent offsets,
-   with/without noise).
-2. If the listening engine can't be made to pass its tests after a
-   genuine effort: do NOT ship a broken v0.3. Fall back to publishing
-   `releases/HarmonicaCoach-v0.2.apk` instead, per the build brief's
-   fallback plan, and explain the problem clearly in the final message.
-3. Release v0.3: copy the APK to `releases/HarmonicaCoach-v0.3.apk`, set
-   `pubspec.yaml` version to `0.3.0+3`, write
-   `releases/RELEASE_NOTES.md` (incl. "how to check this on your phone"),
-   update CHANGELOG/BUILD_LOG/manifest, commit `v0.3: first release`,
-   push.
+## Checks (all passing)
+- `flutter analyze` — no issues.
+- `flutter test` — all tests pass: 306 pure-Dart tests (harp
+  frequency/cents math, scheduling rule, YouTube link parsing, and —
+  the big one — 280+ synthetic-signal pitch-detection tests covering
+  all 20 notes × required cents offsets × with/without noise) + 5
+  widget tests.
+  - **Known container quirk, not an app bug:** the headless
+    `flutter_tester` engine reliably finishes every widget test but
+    then hangs during its own process shutdown instead of exiting.
+    Worked around with `scripts/run_flutter_tests.sh` (watches test
+    output instead of waiting on the process). Use:
+    `flutter test test/harp_config_test.dart test/scheduling_service_test.dart
+    test/ingestion_service_test.dart test/yin_pitch_detector_test.dart`
+    for the pure-Dart tests (exits cleanly on its own), and
+    `bash scripts/run_flutter_tests.sh test/widget_smoke_test.dart`
+    separately for the widget tests.
+- `flutter build apk --release` — succeeds; output verified signed
+  with the sideload keystore (not debug) every time.
+- **Not tested:** on an actual emulator or physical device (this cloud
+  session has no display or microphone). The release notes'
+  "How to check this on your phone" checklist covers this — the owner
+  needs to do it, especially Practice mode with a real harmonica.
+
+## Fallback plan status
+Not needed — v0.3's listening engine passed its required tests, so the
+real release is v0.3, not a v0.2 fallback.
+
+## Next (the *next* development — do not start without being asked)
+1. v0.4 — Phase 4: scored test mode (short sequences of target notes
+   per node, scored on accuracy + steadiness, results stored) and
+   adaptive scheduling (the "what to practise next" rule — currently
+   `lib/services/scheduling_service.dart`'s `suggestNextPractice` —
+   starts weighting individual note scores, not just node order).
+   Explain the scheduling rule in plain language in the README once
+   built.
+2. v1.0 — Phase 5: bend-accuracy detection, extending the *same*
+   `PracticeEngine`/`YinPitchDetector` (no second audio system) —
+   `HoleTone.bendStepsSemitones` already carries the bend-depth data
+   needed for this, unused until now. Extend the synthetic tests to
+   cover every bend target.
+3. Both should keep using the same Hive storage approach; `ContentItem`,
+   `SkillNodeProgress` and `ProgressNote` schemas are stable and don't
+   need to change for v0.4/v1.0 — add new models/boxes alongside them
+   (e.g. a `TestAttempt` box) rather than reworking what's there.
 
 ## Open problems
-None blocking. See "known container quirk" above — it does not affect
-app correctness, only how you run the test suite in this container.
+None blocking. The one thing worth remembering (see "Checks" above):
+the widget-test shutdown hang is a container quirk, not a code bug.

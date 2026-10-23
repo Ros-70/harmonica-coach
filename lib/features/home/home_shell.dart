@@ -4,15 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../glossary/glossary_screen.dart';
 import '../notes/notes_screen.dart';
+import '../practice/practice_mode_screen.dart';
 import '../settings/settings_screen.dart';
 import '../skill_tree/node_detail_screen.dart';
 import '../skill_tree/skill_tree_screen.dart';
 import '../timeline/timeline_screen.dart';
 
-/// The app's root navigation: a bottom nav bar across the four main
+/// The app's root navigation: a bottom nav bar across the five main
 /// screens, with Glossary and Settings reachable from Home's app bar
 /// (they're reference/config screens, not something you live in day to
-/// day, so they don't need their own bottom-nav slot).
+/// day, so they don't need their own bottom-nav slot). Practice mode has
+/// its own tab and is never locked — available from Orientation onward
+/// per the build brief, and Orientation has no prerequisite.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -23,7 +26,13 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  static const _tabs = [_HomeTab(), SkillTreeScreen(), TimelineScreen(), NotesScreen()];
+  static const _tabs = [
+    _HomeTab(),
+    SkillTreeScreen(),
+    TimelineScreen(),
+    PracticeModeScreen(),
+    NotesScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +45,7 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.account_tree_outlined), selectedIcon: Icon(Icons.account_tree), label: 'Skill tree'),
           NavigationDestination(icon: Icon(Icons.timeline_outlined), selectedIcon: Icon(Icons.timeline), label: 'Timeline'),
+          NavigationDestination(icon: Icon(Icons.mic_outlined), selectedIcon: Icon(Icons.mic), label: 'Practice'),
           NavigationDestination(icon: Icon(Icons.edit_note_outlined), selectedIcon: Icon(Icons.edit_note), label: 'Notes'),
         ],
       ),

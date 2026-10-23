@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/content/skill_nodes_content.dart';
+import '../data/harp/c_key_harp.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/content_item.dart';
 import '../data/models/progress_note.dart';
 import '../data/models/skill_node_progress.dart';
+import '../services/audio_capture_service.dart';
 import '../services/ingestion_service.dart';
 import '../services/notification_service.dart';
+import '../services/pitch/practice_engine.dart';
 import '../services/progress_repository.dart';
 import '../services/scheduling_service.dart';
 
@@ -16,6 +19,17 @@ import '../services/scheduling_service.dart';
 final progressRepositoryProvider = Provider<ProgressRepository>((ref) => ProgressRepository());
 final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService());
 final ingestionServiceProvider = Provider<IngestionService>((ref) => IngestionService());
+
+/// One shared [AudioCaptureService]/microphone per app lifetime, so
+/// practice mode isn't opening and closing the recorder on every
+/// rebuild. Disposed when the provider itself is disposed (app shutdown).
+final audioCaptureServiceProvider = Provider<AudioCaptureService>((ref) {
+  final service = AudioCaptureService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+final practiceEngineProvider = Provider<PracticeEngine>((ref) => const PracticeEngine(harpConfig: cKeyHarp));
 
 /// Progress for every skill-tree node, keyed by node id. This is the one
 /// provider that owns lock/unlock logic: completing a node unlocks

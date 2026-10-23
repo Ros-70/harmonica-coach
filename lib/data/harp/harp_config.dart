@@ -67,14 +67,27 @@ class HarpConfig {
   /// and how far off [frequencyHz] is from that tone, in cents (100 cents
   /// = one semitone). A positive result means the input is sharp (higher)
   /// than the target; negative means flat (lower).
-  ({HoleTone tone, double cents}) nearestTone(double frequencyHz) {
+  ///
+  /// On a real Richter-tuned harmonica, two holes are tuned to the exact
+  /// same concert pitch — hole 2 draw and hole 3 blow are both G4 — so
+  /// pitch alone can never tell them apart; that's a fact about the
+  /// instrument, not a detection error. When [preferWhenTied] is given
+  /// and it's one of the exactly-tied candidates, it wins the tie —
+  /// practice mode always knows which hole it's listening for, so it
+  /// passes its own target here rather than accepting an arbitrary pick.
+  /// Leave it null for a genuinely blind lookup (ties then resolve to
+  /// whichever tied tone is declared first in [tones]).
+  ({HoleTone tone, double cents}) nearestTone(double frequencyHz, {HoleTone? preferWhenTied}) {
     HoleTone best = tones.first;
     double bestAbsCents = double.infinity;
     double bestCents = 0;
     for (final tone in tones) {
       final cents = centsBetween(frequencyHz, tone.frequencyHz);
       final absCents = cents.abs();
-      if (absCents < bestAbsCents) {
+      final isExactTie = absCents == bestAbsCents;
+      final tiePrefersThis =
+          isExactTie && preferWhenTied != null && tone.hole == preferWhenTied.hole && tone.breath == preferWhenTied.breath;
+      if (absCents < bestAbsCents || tiePrefersThis) {
         bestAbsCents = absCents;
         bestCents = cents;
         best = tone;

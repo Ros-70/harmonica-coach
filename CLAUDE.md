@@ -1,0 +1,81 @@
+# Harmonica Coach — standing rules for Claude Code sessions
+
+This file is read automatically by future Claude Code sessions working in
+this repo. It carries rules that must hold for every version, not just the
+one being built right now.
+
+## Who this app is for
+The owner is a coding beginner (mostly familiar with Excel, not Flutter) who
+is **not** closely supervising builds. Sessions here should work
+autonomously, make sensible calls on ambiguous points, record the call and
+the reason in the manifest's Decisions log (`harmonica-coach-manifest.md`
+Section 7), and keep going rather than stopping to ask.
+
+## Before doing anything else in a new session
+1. Read `BUILD_LOG.md` at the repo root. It says the current version, what's
+   done, what's next, and any open problems. **Continue from there** — do not
+   redo finished work.
+2. Read `harmonica-coach-manifest.md` — the long-term product spec and
+   decisions log.
+3. If a numbered build brief (e.g. `HARMONICA_BUILD_BRIEF_v*.md`) exists for
+   the current piece of work, it wins over the manifest where they differ.
+
+## Privacy rules (non-negotiable, every version)
+- No accounts, no sign-in, no analytics, no telemetry, no crash-reporting
+  services, no ads, no cloud storage. All user data stays on the phone
+  (Hive, local files).
+- The **only** network use anywhere in the app is: (a) fetching a pasted
+  video's title/thumbnail via YouTube's oEmbed endpoint, triggered only when
+  the user taps "fetch", and (b) playing an embedded video the user chose.
+  Nothing else may touch the internet. Do not add a package or call that
+  phones home for any other reason (no update checks, no "send feedback"
+  endpoints, no ad SDKs).
+- Never invent or ship a YouTube video URL. This build environment cannot
+  verify real videos. Video slots start empty for the owner to fill in
+  themselves.
+
+## Plain language everywhere the owner reads
+UI text, README, release notes, `BUILD_LOG.md`, commit messages the owner
+might see, and your own chat messages should explain technical terms the
+first time they appear. In-app, this also means: feedback defaults to plain
+language (e.g. "a little low — relax your mouth slightly"); technical
+readings (cents, Hz) are opt-in via a toggle, never the default. Harmonica
+notes are always described as **relative pitch** (hole number + blow/draw),
+never as absolute "concert pitch" names like "D4" in anything a beginner
+player reads — a C-key harp's hole 2 draw is a different concert note on a
+different harp, and "wrong note" errors from that mismatch would mislead a
+beginner who doesn't know why.
+
+## Process rules
+- Commit after every meaningful milestone. Use `checkpoint vX.Y: <summary>`
+  for internal checkpoints and `vX.Y: <summary>` for an actual release.
+- Keep `BUILD_LOG.md` current: version, done, next, open problems.
+- Keep `harmonica-coach-manifest.md` current at the end of each version
+  (Sections 1, 3–8 especially).
+- Versioning: `vX.Y` tracks the phase being built (see the build brief for
+  the phase list). `pubspec.yaml` version is `X.Y.0+N` where N increments
+  per release build.
+- Before adding any package: check it's still maintained and works with the
+  current Flutter stable on pub.dev. Prefer fewer packages. If an intended
+  package (see the manifest, Section 3) is no longer maintained, substitute
+  a maintained alternative and record the swap in the Decisions log.
+- Signing: every release must be signed with the same key so the owner can
+  install updates without losing their local progress data (Hive is
+  per-signing-key sandboxed on Android). If a dedicated sideload keystore
+  exists at `android/app/sideload-keystore.jks`, keep using it — do not
+  regenerate it. It's only safe to commit because this repo is private.
+
+## Architecture (as built in v0.1–v0.3)
+- State management: **Riverpod**.
+- Local storage: **Hive** (`hive_ce` if plain `hive` stops being maintained)
+  — one box per data type (progress, notes, settings, content, etc).
+- Code is organised by feature under `lib/features/<feature>/`, with
+  shared domain data (harp config, Hive models) under `lib/data/` and
+  cross-cutting services (notifications, ingestion, pitch detection) under
+  `lib/services/`.
+- The harmonica's layout (holes, blow/draw notes, bend steps) is **data**,
+  not hard-coded logic, in `lib/data/harp/harp_config.dart` — so a future
+  second harp key doesn't need a rewrite, only a new config entry.
+- The listening engine (pitch detection → hole/breath/cents) is one engine,
+  designed so v1.0's bend-accuracy measurement extends it rather than
+  building a second audio pipeline.

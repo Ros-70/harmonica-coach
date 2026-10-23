@@ -13,7 +13,7 @@
   on a 10-hole diatonic harmonica, using a guided skill tree, hand-curated
   content, and a listening engine that hears what you play and gives objective
   feedback.
-- **Status:** Ready for autonomous build (no code yet) — see HARMONICA_BUILD_BRIEF_v1.1.md
+- **Status:** v0.1 built and checked (internal checkpoint); building v0.2 next
 - **Date started:** 23 October 2026
 - **Last updated:** 23 October 2026
 
@@ -56,40 +56,89 @@
 
 ## 3. Tech setup
 - **Platform:** Android
-- **Language / framework:** Flutter / Dart
+- **Language / framework:** Flutter 3.47.7 (stable) / Dart 3.13.5
 - **Editor:** VS Code (Windows 11)
-- **Min Android version target:** Android 8.0 (minSdk 26); target latest SDK
-- **Key libraries / packages used:**
-  - Real-time pitch detection package (TarsosDSP-based option confirmed viable
-    on Android via web search — **verify current maintenance/version at build
-    time**, package landscape shifts)
-  - `youtube_player_flutter` (embed only — never download/re-host content)
-  - `flutter_local_notifications` (practice reminders, for the scheduled-slot
-    option)
-  - **Hive** (all local storage — metadata, progress, content library, scores)
-  - Simple HTTP client for pulling video title/channel/thumbnail on paste
-    (no-API-key route for v1; YouTube Data API is a later option if needed)
+- **Min Android version target:** Android 8.0 (minSdk 26); targetSdk/compileSdk
+  36 (whatever this Flutter stable ships)
+- **State management:** Riverpod (`flutter_riverpod` 3.x), plain
+  `Notifier`/`NotifierProvider` — no code generation, to keep the pattern
+  readable for a beginner maintaining this later.
+- **Key libraries / packages used (verified on pub.dev as actively
+  maintained at build time):**
+  - **`hive_ce` + `hive_ce_flutter`** for local storage (metadata, progress,
+    content library, scores) — switched from plain `hive`, which hasn't
+    been published since mid-2022; `hive_ce` is the maintained community
+    continuation and was published within the last two weeks at build time.
+  - `hive_ce_generator` + `build_runner` (dev-only) to generate the
+    `TypeAdapter`s.
+  - `flutter_local_notifications` + `timezone` + `flutter_timezone`
+    (daily practice reminder, inexact scheduling — no "exact alarm"
+    permission needed).
+  - `uuid`, `intl`, `path_provider` (support packages).
+  - Reserved for v0.2: `http` (already pulled in transitively),
+    `youtube_player_flutter`, `url_launcher`.
+  - Reserved for v0.3: an audio-capture package (`record`, most likely) —
+    pitch detection itself is planned as pure Dart (YIN/MPM), not a
+    package, per the build brief.
+- **Signing:** one dedicated sideload keystore, committed (repo is
+  private) at `android/app/sideload-keystore.jks`, wired via
+  `android/key.properties`. Must be reused for every future build —
+  never regenerated — so updates install over old versions without the
+  owner losing progress data.
 
 ## 4. Project structure
 - **Repo folder name:** harmonica-coach
 - **Main files and what they do:**
-  - `` —
-  - `` —
+  - `lib/main.dart` — entry point: sets up Hive, then runs the app.
+  - `lib/app/` — `app.dart` (root `MaterialApp`), `theme.dart`,
+    `providers.dart` (all Riverpod providers/notifiers in one place).
+  - `lib/data/harp/` — `harp_config.dart` (the `HarpConfig`/`HoleTone`
+    data model + cents math), `c_key_harp.dart` (the actual C-key data
+    from the build brief, Section 3).
+  - `lib/data/models/` — Hive models: `SkillNodeProgress`, `ProgressNote`,
+    `AppSettings` (+ generated `.g.dart` adapters).
+  - `lib/data/content/` — static authored content: `skill_nodes_content.dart`
+    (the 6 lessons), `glossary_content.dart`, `onboarding_tips.dart`.
+  - `lib/data/hive_setup.dart` — registers adapters, opens boxes.
+  - `lib/services/` — `progress_repository.dart` (the one place that
+    touches Hive boxes), `notification_service.dart`,
+    `scheduling_service.dart` (the "what to practise next" rule).
+  - `lib/features/<name>/` — one folder per screen area: `skill_tree`,
+    `timeline`, `notes`, `glossary`, `settings`, `home`, `onboarding`.
+  - `scripts/setup_toolchain.sh` — idempotent Flutter + Android SDK
+    installer for a fresh cloud session.
+  - `scripts/run_flutter_tests.sh` — test runner wrapper that works
+    around this container's widget-test shutdown hang (see BUILD_LOG.md).
 
 ## 5. GitHub
-- **Repo URL:** github.com/<your-username>/harmonica-coach (private)
-- **Branch in use:** main
-- **Last commit summary:**
-- **Last commit date:**
+- **Repo URL:** github.com/Ros-70/harmonica-coach (private)
+- **Branch in use:** `ccr-ca9d52a3-qdqb6h` (this cloud session's working
+  branch — the session environment requires developing/pushing here
+  rather than directly to `main`; merge to `main` separately if desired)
+- **Last commit summary:** Scaffold Flutter project and build v0.1
+  (skill tree, timeline, notes, scheduling)
+- **Last commit date:** 23 October 2026
 
 ## 6. Testing
 - **Method:** Automated tests in the cloud build (incl. synthetic-tone tests for
   pitch detection) → emulator → physical device with a real harmonica
 - **Emulator/device used:** Pixel 4a emulator (Android 15, API 35); OnePlus 12
 - **What has been tested and works:**
-  -
+  - `flutter analyze`: clean, no issues.
+  - Unit tests (11): harp frequency→cents math and nearest-tone lookup;
+    the "what to practise next" suggestion rule.
+  - Widget tests (2): home screen shows the suggestion card; skill-tree
+    screen lists all 6 nodes.
+  - `flutter build apk --release`: succeeds, output verified signed with
+    the sideload keystore (not debug).
+  - Not yet tested on an actual emulator/device — this cloud session has
+    no display; the owner should sideload the v0.3 APK (at the end of
+    this development) onto the Pixel 4a emulator and the OnePlus 12.
 - **Known bugs / open issues:**
-  -
+  - Container-only quirk (not an app bug): the headless widget-test
+    engine hangs on its own process shutdown after finishing every test
+    in this cloud container. Worked around with
+    `scripts/run_flutter_tests.sh`. See BUILD_LOG.md for detail.
 
 ## 7. Decisions log
 | Date | Decision | Reason |
@@ -111,20 +160,34 @@
 | 2026-10-23 | One dedicated sideload signing key committed to the private repo | Lets each new APK install over the old one without losing progress data. Replace before any Play Store release. |
 | 2026-10-23 | Pitch detection verified by synthetic-tone automated tests; real-harp testing by owner | The cloud build has no microphone, so generated test tones are the automated proof. |
 | 2026-10-23 | First development builds v0.1–v0.3 in one go, one release APK (v0.3); v0.4 + v1.0 are the next development | Owner wants one delivery; v0.1/v0.2 kept as tested, committed checkpoints; fallback is a v0.2 APK if the listening engine fails. |
+| 2026-10-23 | State management: Riverpod, plain `Notifier`/`NotifierProvider`, no code generation | Simpler mental model than `riverpod_generator` for a beginner maintaining this later; still the modern, recommended Riverpod pattern. |
+| 2026-10-23 | Storage: `hive_ce` (+ `hive_ce_flutter`, `hive_ce_generator`) instead of plain `hive` | Plain `hive` hasn't published a release since mid-2022 (checked against pub.dev at build time); `hive_ce` is the actively maintained community continuation, API-compatible. |
+| 2026-10-23 | Session develops and pushes on branch `ccr-ca9d52a3-qdqb6h`, not directly on `main` | This cloud session's environment requires it (hard constraint from the session setup); supersedes the build brief's generic "push to origin main" for this development. Merge to `main` separately if wanted. |
+| 2026-10-23 | `android/gradle.properties`: `org.gradle.workers.max=2`, `org.gradle.parallel=false` | This container's shared network egress got rate-limited (HTTP 429) by Maven Central during a release build with full parallelism; lower concurrency avoided it. |
+| 2026-10-23 | Widget tests verified via `scripts/run_flutter_tests.sh` (watches test output) rather than plain `flutter test` | In this container, the headless `flutter_tester` engine hangs during its own process shutdown after every widget test finishes and passes — confirmed harmless (produces a zombie, not ongoing work) but would otherwise look like a stuck build. |
 
 ## 8. Next session — start here
-- **Where we left off:** Scope locked; switched to an autonomous cloud build.
-  Build brief written (HARMONICA_BUILD_BRIEF_v1.1.md). No code yet.
-- **Next 1–3 tasks:**
-  1. Owner: create private GitHub repo `harmonica-coach`, upload this manifest
-     and the build brief, connect GitHub at claude.ai/code, set up the cloud
-     environment.
-  2. Start the cloud session with the one-line kickoff message.
-  3. Claude Code builds v0.1 → v0.3 in one development (one APK, v0.3),
-     logging progress in BUILD_LOG.md. v0.4 + v1.0 come next.
-- **Anything I (the developer) need to do manually first:**
-  - Review CONTENT_CHECKLIST_DRAFT.md once v0.2 is built
-  - Test each APK on the emulator/phone; test v0.3+ with the real harmonica
+- **Where we left off:** v0.1 built, checked (`flutter analyze` clean, 13
+  tests pass, release APK builds and is correctly signed), and committed
+  as a checkpoint. Building v0.2 (curated content library) next, in the
+  same session, per the build brief's "build v0.1 through v0.3 as one
+  development" instruction.
+- **Next 1–3 tasks (this development, continuing now):**
+  1. v0.2: ingestion pipeline, YouTube oEmbed fetch, guided filing,
+     vetting checklist draft, empty content slots, checkpoint.
+  2. v0.3: listening engine (pure-Dart pitch detection) + practice mode,
+     synthetic-tone automated tests, release APK + release notes.
+  3. (Next *development*, not this one): v0.4 (test mode + adaptive
+     scheduling) and v1.0 (bend detection) — see the build brief and
+     Section 2 of this manifest's build order.
+- **Anything I (the developer) need to do manually:**
+  - Review `CONTENT_CHECKLIST_DRAFT.md` once v0.2 is built.
+  - Install the v0.3 APK (end of this development) on the Pixel 4a
+    emulator and the OnePlus 12; test every feature by hand, especially
+    practice mode with a real harmonica.
+  - This cloud session developed on branch `ccr-ca9d52a3-qdqb6h` (a
+    session-environment requirement) rather than directly on `main` —
+    merge it to `main` if you want `main` to have this code.
 
 ---
 

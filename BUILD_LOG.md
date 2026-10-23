@@ -3,71 +3,66 @@
 Read this file first in any new or resumed session. It says where things
 stand, right now, in plain language.
 
-## Current version: v0.1 complete (internal checkpoint) — starting v0.2
+## Current version: v0.2 complete (internal checkpoint) — starting v0.3
 
 ## Status
-v0.1 (skill tree, timeline, notes, scheduling — no audio yet) is built,
-tested, and builds into a release APK. Per the build brief, this is an
-internal checkpoint only: the APK is **not** published for v0.1/v0.2, only
-for the final v0.3 release.
+v0.1 and v0.2 are both built, tested, and build into a release APK. Per
+the build brief, these are internal checkpoints only: the APK is **not**
+published until the final v0.3 release.
 
 ## Done
-- Toolchain: Flutter 3.47.7 (stable) and Android SDK 36 installed via
-  `scripts/setup_toolchain.sh`. `flutter`, `dart`, `adb`, `sdkmanager` are
-  symlinked onto `/usr/local/bin` so they work in any shell without
-  re-sourcing a profile (plain `.bashrc` exports aren't picked up by this
-  container's non-interactive shells).
-- Flutter project created in the repo root. `applicationId`/namespace
-  `com.harmonicacoach.app`, `minSdk 26`, Riverpod + Hive (`hive_ce`,
-  since plain `hive` hasn't been updated since 2022) architecture,
-  feature folders under `lib/features/`.
-- Dedicated sideload signing keystore committed (repo is private):
-  `android/app/sideload-keystore.jks` + `android/key.properties`. Every
-  future release build must keep using this same key.
-- v0.1 built: 6-node skill tree with original lessons, progress
-  timeline, practice notes with self-rating, "what to practise next"
-  suggestion + optional daily reminder, glossary with first-mention
-  links, passive onboarding tips, settings (harp key/theme/reminders/
-  technical-feedback toggle).
-- Checks run and passing:
+- v0.1: skill tree (6 nodes), progress timeline, practice notes,
+  scheduling suggestion + optional reminder, glossary, passive
+  onboarding, settings. See CHANGELOG.md for detail.
+- v0.2: curated content library — paste-a-link ingestion pipeline
+  (`lib/services/ingestion_service.dart`), YouTube oEmbed metadata
+  fetch, guided filing screen (node/level/harp key + optional vetting
+  checklist), per-node video slots with a gap-driven "add a video"
+  prompt when empty, embedded playback (`youtube_player_flutter`) with
+  an "open in YouTube app" fallback (`url_launcher`). INTERNET
+  permission added for exactly these two features.
+- `CONTENT_CHECKLIST_DRAFT.md` written at the repo root — **the owner
+  should review this.**
+- Checks run and passing for both v0.1 and v0.2:
   - `flutter analyze` — no issues.
-  - `flutter test` — all 13 tests pass (11 unit tests for the harp
-    frequency/cents math and the scheduling rule; 2 widget tests for the
-    home and skill-tree screens). **Known container quirk:** the
+  - `flutter test` — all tests pass (as of v0.2: 24 unit tests + 4
+    widget tests). **Known container quirk, not an app bug:** the
     headless widget-test engine (`flutter_tester`) reliably finishes
-    every test but then hangs during its own process shutdown instead of
-    exiting — confirmed harmless (killing it afterwards produces a
-    zombie process, not one still doing work). Worked around with
-    `scripts/run_flutter_tests.sh`, which watches the test output instead
-    of waiting on the process to exit. Future sessions: use that script
-    (or just `flutter test test/harp_config_test.dart
-    test/scheduling_service_test.dart` directly, which exits cleanly, and
-    `bash scripts/run_flutter_tests.sh test/widget_smoke_test.dart`
-    separately for the widget tests) rather than plain
-    `flutter test` on the whole suite, which can appear to hang.
-  - `flutter build apk --release` — succeeds; verified the output is
-    signed with our sideload keystore (not the debug key).
-- Other things fixed along the way, worth knowing for later sessions:
-  - Maven Central occasionally returns `429 Too Many Requests` through
-    this container's shared network egress during a Gradle build. Fixed
-    by setting `org.gradle.workers.max=2` and `org.gradle.parallel=false`
-    in `android/gradle.properties` (fewer simultaneous downloads); retry
-    after a short wait if it still happens.
-  - `flutter_local_notifications` needs core library desugaring enabled
-    (`isCoreLibraryDesugaringEnabled = true` + the `desugar_jdk_libs`
-    dependency) — already wired into `android/app/build.gradle.kts`.
+    every test but then hangs during its own process shutdown instead
+    of exiting. Worked around with `scripts/run_flutter_tests.sh`, which
+    watches the test output instead of waiting on the process to exit.
+    Use `flutter test test/harp_config_test.dart
+    test/scheduling_service_test.dart test/ingestion_service_test.dart`
+    for the pure-Dart tests (exits cleanly on its own) and `bash
+    scripts/run_flutter_tests.sh test/widget_smoke_test.dart`
+    separately for the widget tests — plain `flutter test` on the whole
+    suite can appear to hang.
+  - `flutter build apk --release` — succeeds; verified signed with the
+    sideload keystore both times.
+  - Maven Central still occasionally returns `429 Too Many Requests`
+    through this container's shared network egress on a build's first
+    Gradle attempt (new dependencies trigger a bigger download burst).
+    Flutter's own automatic retry has resolved it both times so far — if
+    it doesn't, wait ~30-60s and run the build again.
 
 ## Next
-1. Build v0.2 (Phase 2 — curated content library): ingestion pipeline
-   (paste → check → file), YouTube oEmbed fetch, guided filing, beginner
-   vetting checklist (+ `CONTENT_CHECKLIST_DRAFT.md`), empty slots per
-   node, starter set = the existing text lessons (no video URLs).
-2. Checkpoint v0.2 (same checks as v0.1).
-3. Build v0.3 (Phase 3 — listening engine + practice mode), including
-   the required synthetic-signal automated tests.
-4. Release v0.3: APK to `releases/HarmonicaCoach-v0.3.apk`, release
-   notes, final manifest/changelog update.
+1. Build v0.3 (Phase 3 — listening engine + practice mode): pure-Dart
+   pitch detection (YIN or MPM), frequency → hole/breath/cents mapping
+   using the existing `HarpConfig`, plain-language feedback with a
+   technical-cents toggle (`AppSettings.showTechnicalFeedback` already
+   exists from v0.1), practice mode screen, and the **required**
+   synthetic-signal automated tests (all 20 notes, several cent offsets,
+   with/without noise).
+2. If the listening engine can't be made to pass its tests after a
+   genuine effort: do NOT ship a broken v0.3. Fall back to publishing
+   `releases/HarmonicaCoach-v0.2.apk` instead, per the build brief's
+   fallback plan, and explain the problem clearly in the final message.
+3. Release v0.3: copy the APK to `releases/HarmonicaCoach-v0.3.apk`, set
+   `pubspec.yaml` version to `0.3.0+3`, write
+   `releases/RELEASE_NOTES.md` (incl. "how to check this on your phone"),
+   update CHANGELOG/BUILD_LOG/manifest, commit `v0.3: first release`,
+   push.
 
 ## Open problems
-None blocking. See "known container quirk" above for the one thing worth
-remembering, but it does not affect app correctness.
+None blocking. See "known container quirk" above — it does not affect
+app correctness, only how you run the test suite in this container.

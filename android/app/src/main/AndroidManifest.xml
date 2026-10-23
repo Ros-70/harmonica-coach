@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Added in v0.2, for exactly two user-initiated actions (see
+         CLAUDE.md's privacy rules): fetching a pasted video's
+         title/thumbnail, and playing an embedded video. Nothing else in
+         this app uses the network. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Harmonica Coach"
         android:name="${applicationName}"

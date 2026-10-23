@@ -5,7 +5,10 @@ import 'package:intl/intl.dart';
 import '../../app/providers.dart';
 import '../../data/content/onboarding_tips.dart';
 import '../../data/content/skill_nodes_content.dart';
+import '../../data/models/content_item.dart';
 import '../../data/models/skill_node_progress.dart';
+import '../content/guided_filing_screen.dart';
+import '../content/video_player_screen.dart';
 import '../notes/add_note_sheet.dart';
 import '../onboarding/tip_banner.dart';
 import 'widgets/lesson_text.dart';
@@ -22,6 +25,7 @@ class NodeDetailScreen extends ConsumerWidget {
     final progress = ref.watch(skillTreeProvider)[nodeId];
     final status = progress?.status ?? SkillNodeStatus.locked;
     final notes = ref.watch(notesForNodeProvider(nodeId));
+    final videos = ref.watch(contentForNodeProvider(nodeId));
     final bodyStyle = Theme.of(context).textTheme.bodyLarge;
 
     return Scaffold(
@@ -55,6 +59,8 @@ class NodeDetailScreen extends ConsumerWidget {
                 _Section(title: 'Why it matters', child: LessonText(def.whyItMatters, style: bodyStyle)),
                 _Section(title: 'How to practise', child: LessonText(def.howToPractise, style: bodyStyle)),
                 _Section(title: 'Common mistakes', child: LessonText(def.commonMistakes, style: bodyStyle)),
+                const Divider(height: 32),
+                _VideosSection(nodeId: nodeId, videos: videos),
                 const Divider(height: 32),
                 Row(
                   children: [
@@ -105,6 +111,62 @@ class _Section extends StatelessWidget {
           child,
         ],
       ),
+    );
+  }
+}
+
+/// Shows filed videos for this node as slots, not a blank page — an empty
+/// "add a video for this" prompt rather than nothing (build brief, v0.2),
+/// plus a gentle gap-driven nudge when there are none yet.
+class _VideosSection extends StatelessWidget {
+  const _VideosSection({required this.nodeId, required this.videos});
+
+  final String nodeId;
+  final List<ContentItem> videos;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text('Videos', style: Theme.of(context).textTheme.titleMedium),
+            const Spacer(),
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => GuidedFilingScreen(initialNodeId: nodeId)),
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text('Add a video'),
+            ),
+          ],
+        ),
+        if (videos.isEmpty)
+          Card(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: ListTile(
+              leading: const Icon(Icons.video_library_outlined),
+              title: const Text('No videos filed for this node yet'),
+              subtitle: const Text('Tap "Add a video" to paste one you trust — nothing is added automatically.'),
+            ),
+          )
+        else
+          ...videos.map(
+            (item) => Card(
+              child: ListTile(
+                leading: item.thumbnailUrl != null
+                    ? Image.network(item.thumbnailUrl!, width: 56, errorBuilder: (_, _, _) => const Icon(Icons.movie))
+                    : const Icon(Icons.movie),
+                title: Text(item.title ?? '(no title fetched)'),
+                subtitle: Text(item.channelName ?? item.level.name),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => VideoPlayerScreen(item: item)),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

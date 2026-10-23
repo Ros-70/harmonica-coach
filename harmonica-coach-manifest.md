@@ -13,7 +13,7 @@
   on a 10-hole diatonic harmonica, using a guided skill tree, hand-curated
   content, and a listening engine that hears what you play and gives objective
   feedback.
-- **Status:** v0.1 built and checked (internal checkpoint); building v0.2 next
+- **Status:** v0.1 and v0.2 built and checked (internal checkpoints); building v0.3 next
 - **Date started:** 23 October 2026
 - **Last updated:** 23 October 2026
 
@@ -75,8 +75,12 @@
     (daily practice reminder, inexact scheduling — no "exact alarm"
     permission needed).
   - `uuid`, `intl`, `path_provider` (support packages).
-  - Reserved for v0.2: `http` (already pulled in transitively),
-    `youtube_player_flutter`, `url_launcher`.
+  - v0.2: `http`, `youtube_player_flutter` 10.x (a 10.0 rewrite — its
+    `YoutubePlayerController` is now re-exported from
+    `youtube_player_iframe`; use `.fromVideoId(videoId:, autoPlay:)` and
+    `.close()`, not the old `initialVideoId`/`flags`/`.dispose()` API
+    that its own README quick-start still shows at the time of writing),
+    `url_launcher`.
   - Reserved for v0.3: an audio-capture package (`record`, most likely) —
     pitch detection itself is planned as pure Dart (YIN/MPM), not a
     package, per the build brief.
@@ -104,7 +108,13 @@
     touches Hive boxes), `notification_service.dart`,
     `scheduling_service.dart` (the "what to practise next" rule).
   - `lib/features/<name>/` — one folder per screen area: `skill_tree`,
-    `timeline`, `notes`, `glossary`, `settings`, `home`, `onboarding`.
+    `timeline`, `notes`, `glossary`, `settings`, `home`, `onboarding`,
+    `content` (v0.2: guided filing + video playback screens).
+  - `lib/data/models/content_item.dart`, `lib/data/content/vetting_checklist.dart`
+    — v0.2's filed-video model and the beginner checklist questions.
+  - `lib/services/ingestion_service.dart` — the "paste → check" half of
+    the content pipeline (URL parsing + oEmbed fetch); "file" is
+    `ProgressRepository.addContentItem`.
   - `scripts/setup_toolchain.sh` — idempotent Flutter + Android SDK
     installer for a fresh cloud session.
   - `scripts/run_flutter_tests.sh` — test runner wrapper that works
@@ -124,13 +134,16 @@
   pitch detection) → emulator → physical device with a real harmonica
 - **Emulator/device used:** Pixel 4a emulator (Android 15, API 35); OnePlus 12
 - **What has been tested and works:**
-  - `flutter analyze`: clean, no issues.
-  - Unit tests (11): harp frequency→cents math and nearest-tone lookup;
-    the "what to practise next" suggestion rule.
-  - Widget tests (2): home screen shows the suggestion card; skill-tree
-    screen lists all 6 nodes.
-  - `flutter build apk --release`: succeeds, output verified signed with
-    the sideload keystore (not debug).
+  - `flutter analyze`: clean, no issues (as of v0.2).
+  - Unit tests (24 as of v0.2): harp frequency→cents math and
+    nearest-tone lookup; the "what to practise next" suggestion rule;
+    YouTube link/id parsing (watch URLs, youtu.be, Shorts, embed links,
+    bare ids, invalid input).
+  - Widget tests (4 as of v0.2): home screen shows the suggestion card;
+    skill-tree screen lists all 6 nodes; a node's detail screen shows
+    the empty-videos gap prompt.
+  - `flutter build apk --release`: succeeds both times, output verified
+    signed with the sideload keystore (not debug).
   - Not yet tested on an actual emulator/device — this cloud session has
     no display; the owner should sideload the v0.3 APK (at the end of
     this development) onto the Pixel 4a emulator and the OnePlus 12.
@@ -165,6 +178,8 @@
 | 2026-10-23 | Session develops and pushes on branch `ccr-ca9d52a3-qdqb6h`, not directly on `main` | This cloud session's environment requires it (hard constraint from the session setup); supersedes the build brief's generic "push to origin main" for this development. Merge to `main` separately if wanted. |
 | 2026-10-23 | `android/gradle.properties`: `org.gradle.workers.max=2`, `org.gradle.parallel=false` | This container's shared network egress got rate-limited (HTTP 429) by Maven Central during a release build with full parallelism; lower concurrency avoided it. |
 | 2026-10-23 | Widget tests verified via `scripts/run_flutter_tests.sh` (watches test output) rather than plain `flutter test` | In this container, the headless `flutter_tester` engine hangs during its own process shutdown after every widget test finishes and passes — confirmed harmless (produces a zombie, not ongoing work) but would otherwise look like a stuck build. |
+| 2026-10-23 | Content levels (v0.2) are a simple two-value enum: beginner / intermediate | Matches how a beginner actually describes a video ("this one's for beginners") rather than a formal curriculum grade; easy to extend later if it proves too coarse. |
+| 2026-10-23 | Vetting checklist answers are stored but never block saving a video | The checklist is the beginner's own judgement call, not a gate the app enforces — matches the "curated-first, not autonomous" philosophy from the very first decisions log entry. |
 
 ## 8. Next session — start here
 - **Where we left off:** v0.1 built, checked (`flutter analyze` clean, 13

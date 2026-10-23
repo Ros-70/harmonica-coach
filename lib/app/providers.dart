@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/content/skill_nodes_content.dart';
 import '../data/models/app_settings.dart';
+import '../data/models/content_item.dart';
 import '../data/models/progress_note.dart';
 import '../data/models/skill_node_progress.dart';
+import '../services/ingestion_service.dart';
 import '../services/notification_service.dart';
 import '../services/progress_repository.dart';
 import '../services/scheduling_service.dart';
@@ -13,6 +15,7 @@ import '../services/scheduling_service.dart';
 /// own) is enough — the state lives in Hive and in the notifiers below.
 final progressRepositoryProvider = Provider<ProgressRepository>((ref) => ProgressRepository());
 final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService());
+final ingestionServiceProvider = Provider<IngestionService>((ref) => IngestionService());
 
 /// Progress for every skill-tree node, keyed by node id. This is the one
 /// provider that owns lock/unlock logic: completing a node unlocks
@@ -159,3 +162,31 @@ class DismissedTipsNotifier extends Notifier<Set<String>> {
 }
 
 final dismissedTipsProvider = NotifierProvider<DismissedTipsNotifier, Set<String>>(DismissedTipsNotifier.new);
+
+/// All filed content items, keyed by node id, so each node's list updates
+/// independently without re-reading the whole box on every change.
+class ContentLibraryNotifier extends Notifier<Map<String, List<ContentItem>>> {
+  @override
+  Map<String, List<ContentItem>> build() {
+    final repo = ref.read(progressRepositoryProvider);
+    return {for (final n in skillNodes) n.id: repo.getContentForNode(n.id)};
+  }
+
+  Future<void> addItem(ContentItem item) async {
+    await ref.read(progressRepositoryProvider).addContentItem(item);
+    state = {...state, item.nodeId: ref.read(progressRepositoryProvider).getContentForNode(item.nodeId)};
+  }
+
+  Future<void> deleteItem(ContentItem item) async {
+    await ref.read(progressRepositoryProvider).deleteContentItem(item.id);
+    state = {...state, item.nodeId: ref.read(progressRepositoryProvider).getContentForNode(item.nodeId)};
+  }
+}
+
+final contentLibraryProvider = NotifierProvider<ContentLibraryNotifier, Map<String, List<ContentItem>>>(
+  ContentLibraryNotifier.new,
+);
+
+final contentForNodeProvider = Provider.family<List<ContentItem>, String>((ref, nodeId) {
+  return ref.watch(contentLibraryProvider)[nodeId] ?? const [];
+});

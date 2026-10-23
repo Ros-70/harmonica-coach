@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../core/hive_boxes.dart';
 import '../data/content/skill_nodes_content.dart';
 import '../data/models/app_settings.dart';
+import '../data/models/content_item.dart';
 import '../data/models/progress_note.dart';
 import '../data/models/skill_node_progress.dart';
 
@@ -20,6 +21,7 @@ class ProgressRepository {
   Box<ProgressNote> get _notesBox => Hive.box<ProgressNote>(HiveBoxes.progressNotes);
   Box<AppSettings> get _settingsBox => Hive.box<AppSettings>(HiveBoxes.appSettings);
   Box<bool> get _dismissedTipsBox => Hive.box<bool>(HiveBoxes.dismissedTips);
+  Box<ContentItem> get _contentItemsBox => Hive.box<ContentItem>(HiveBoxes.contentItems);
 
   // --- Settings ---------------------------------------------------------
 
@@ -80,4 +82,16 @@ class ProgressRepository {
   bool isTipDismissed(String nodeId) => _dismissedTipsBox.get(nodeId) ?? false;
 
   Future<void> dismissTip(String nodeId) => _dismissedTipsBox.put(nodeId, true);
+
+  // --- Content library (v0.2) -------------------------------------------
+
+  List<ContentItem> getContentForNode(String nodeId) {
+    final items = _contentItemsBox.values.where((c) => c.nodeId == nodeId).toList();
+    items.sort((a, b) => b.addedAt.compareTo(a.addedAt));
+    return items;
+  }
+
+  Future<void> addContentItem(ContentItem item) => _contentItemsBox.put(item.id, item);
+
+  Future<void> deleteContentItem(String id) => _contentItemsBox.delete(id);
 }

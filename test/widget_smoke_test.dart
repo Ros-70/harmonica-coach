@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:harmonica_coach/app/app.dart';
 import 'package:harmonica_coach/core/hive_boxes.dart';
 import 'package:harmonica_coach/data/models/app_settings.dart';
+import 'package:harmonica_coach/data/models/content_item.dart';
 import 'package:harmonica_coach/data/models/progress_note.dart';
 import 'package:harmonica_coach/data/models/skill_node_progress.dart';
+import 'package:harmonica_coach/features/skill_tree/node_detail_screen.dart';
 import 'package:harmonica_coach/hive_registrar.g.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -31,6 +33,7 @@ Future<void> _initTestHive() async {
   await Hive.openBox<ProgressNote>(HiveBoxes.progressNotes);
   await Hive.openBox<AppSettings>(HiveBoxes.appSettings);
   await Hive.openBox<bool>(HiveBoxes.dismissedTips);
+  await Hive.openBox<ContentItem>(HiveBoxes.contentItems);
 }
 
 void main() {
@@ -75,5 +78,27 @@ void main() {
       scrollable: find.byType(Scrollable),
     );
     expect(find.text('Positions & Improvisation'), findsOneWidget);
+  });
+
+  testWidgets('node detail screen shows the empty-videos gap prompt', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Skill tree'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Orientation & Anatomy'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.scrollUntilVisible(
+      find.text('No videos filed for this node yet'),
+      300,
+      scrollable: find.descendant(of: find.byType(NodeDetailScreen), matching: find.byType(Scrollable)),
+    );
+    expect(find.text('No videos filed for this node yet'), findsOneWidget);
+    expect(find.text('Add a video'), findsOneWidget);
   });
 }

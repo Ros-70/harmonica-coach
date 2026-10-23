@@ -3,6 +3,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import '../core/hive_boxes.dart';
 import '../hive_registrar.g.dart';
 import 'models/app_settings.dart';
+import 'models/content_item.dart';
 import 'models/progress_note.dart';
 import 'models/skill_node_progress.dart';
 
@@ -17,4 +18,5 @@ Future<void> setUpHive() async {
   await Hive.openBox<ProgressNote>(HiveBoxes.progressNotes);
   await Hive.openBox<AppSettings>(HiveBoxes.appSettings);
   await Hive.openBox<bool>(HiveBoxes.dismissedTips);
+  await Hive.openBox<ContentItem>(HiveBoxes.contentItems);
 }

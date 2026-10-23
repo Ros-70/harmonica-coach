@@ -22,3 +22,20 @@ All notable changes to Harmonica Coach, in plain language.
   reminder time, and a "show technical feedback" toggle (used from v0.3
   onward).
 - All data stored on-device only (Hive); no accounts, no network use yet.
+
+## v0.2 (internal checkpoint — no APK published)
+- Curated content library: paste a YouTube link, fetch its title/
+  channel/thumbnail (via YouTube's public oEmbed endpoint, no API key,
+  only when you tap "fetch"), file it against a skill node + level +
+  harp key.
+- Beginner vetting checklist shown while filing (optional, never blocks
+  saving) — draft wording also saved to `CONTENT_CHECKLIST_DRAFT.md` for
+  review.
+- Each node shows its filed videos as a list, or an "add a video for
+  this" prompt when there are none yet — never a blank page.
+- Embedded playback via `youtube_player_flutter`, with an "open in
+  YouTube app" fallback.
+- Added the INTERNET permission for exactly these two features; nothing
+  else in the app uses the network.
+- No video URLs are shipped — every video in the library is one a real
+  person pasted in on their own device.

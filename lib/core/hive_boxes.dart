@@ -5,7 +5,7 @@ class HiveBoxes {
   static const progressNotes = 'progressNotes';
   static const appSettings = 'appSettings';
   static const dismissedTips = 'dismissedTips';
-  static const contentItems = 'contentItems'; // added in v0.2
+  static const contentItems = 'contentItems';
 }
 
 /// `appSettings` holds exactly one record, saved under this fixed key.

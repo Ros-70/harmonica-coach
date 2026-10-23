@@ -4,6 +4,7 @@
 
 import 'package:hive_ce/hive_ce.dart';
 import 'package:harmonica_coach/data/models/app_settings.dart';
+import 'package:harmonica_coach/data/models/content_item.dart';
 import 'package:harmonica_coach/data/models/progress_note.dart';
 import 'package:harmonica_coach/data/models/skill_node_progress.dart';
 
@@ -11,6 +12,8 @@ extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
     registerAdapter(AppSettingsAdapter());
     registerAdapter(AppThemeModeAdapter());
+    registerAdapter(ContentItemAdapter());
+    registerAdapter(ContentLevelAdapter());
     registerAdapter(ProgressNoteAdapter());
     registerAdapter(SkillNodeProgressAdapter());
     registerAdapter(SkillNodeStatusAdapter());
@@ -21,6 +24,8 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
   void registerAdapters() {
     registerAdapter(AppSettingsAdapter());
     registerAdapter(AppThemeModeAdapter());
+    registerAdapter(ContentItemAdapter());
+    registerAdapter(ContentLevelAdapter());
     registerAdapter(ProgressNoteAdapter());
     registerAdapter(SkillNodeProgressAdapter());
     registerAdapter(SkillNodeStatusAdapter());

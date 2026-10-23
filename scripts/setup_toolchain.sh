@@ -55,8 +55,8 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 # Work out which platform/build-tools the current Flutter stable wants.
 # Flutter prints this in `flutter doctor -v` / gradle output; we pin to a
 # recent, known-good pair and let sdkmanager fetch exactly that.
-PLATFORM_VERSION="${PLATFORM_VERSION:-35}"
-BUILD_TOOLS_VERSION="${BUILD_TOOLS_VERSION:-35.0.0}"
+PLATFORM_VERSION="${PLATFORM_VERSION:-36}"
+BUILD_TOOLS_VERSION="${BUILD_TOOLS_VERSION:-36.0.0}"
 
 log "Accepting Android SDK licences ..."
 yes | "$SDKMANAGER" --licenses --sdk_root="$ANDROID_HOME" >/dev/null 2>&1 || true

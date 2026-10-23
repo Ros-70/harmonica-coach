@@ -1,0 +1,161 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/content/skill_nodes_content.dart';
+import '../data/models/app_settings.dart';
+import '../data/models/progress_note.dart';
+import '../data/models/skill_node_progress.dart';
+import '../services/notification_service.dart';
+import '../services/progress_repository.dart';
+import '../services/scheduling_service.dart';
+
+/// Single shared instances. Both are cheap, stateless wrappers around
+/// Hive/the notifications plugin, so a plain [Provider] (no state of its
+/// own) is enough — the state lives in Hive and in the notifiers below.
+final progressRepositoryProvider = Provider<ProgressRepository>((ref) => ProgressRepository());
+final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService());
+
+/// Progress for every skill-tree node, keyed by node id. This is the one
+/// provider that owns lock/unlock logic: completing a node unlocks
+/// whichever node (if any) names it as a prerequisite.
+class SkillTreeNotifier extends Notifier<Map<String, SkillNodeProgress>> {
+  @override
+  Map<String, SkillNodeProgress> build() {
+    final repo = ref.read(progressRepositoryProvider);
+    return {for (final p in repo.getAllNodeProgress()) p.nodeId: p};
+  }
+
+  ProgressRepository get _repo => ref.read(progressRepositoryProvider);
+
+  /// Call when a note is logged against a node: if the node was only
+  /// `available`, bump it to `inProgress` and stamp `dateStarted`.
+  void markPracticed(String nodeId) {
+    final current = state[nodeId];
+    if (current == null) return;
+    if (current.status == SkillNodeStatus.available) {
+      current.status = SkillNodeStatus.inProgress;
+      current.dateStarted = DateTime.now();
+      _repo.saveNodeProgress(current);
+      state = {...state, nodeId: current};
+    }
+  }
+
+  /// Marks a node completed and unlocks whatever comes next.
+  void markCompleted(String nodeId) {
+    final current = state[nodeId];
+    if (current == null || current.status == SkillNodeStatus.completed) return;
+    current.status = SkillNodeStatus.completed;
+    current.dateStarted ??= current.dateCompleted ?? DateTime.now();
+    current.dateCompleted = DateTime.now();
+    _repo.saveNodeProgress(current);
+
+    final updated = {...state, nodeId: current};
+    for (final node in skillNodes) {
+      if (node.prerequisiteId == nodeId) {
+        final next = updated[node.id];
+        if (next != null && next.status == SkillNodeStatus.locked) {
+          next.status = SkillNodeStatus.available;
+          _repo.saveNodeProgress(next);
+          updated[node.id] = next;
+        }
+      }
+    }
+    state = updated;
+  }
+
+  /// Lets the player undo a completion mark if they tapped it by mistake.
+  /// Does not re-lock downstream nodes that were already unlocked — once
+  /// unlocked, a node stays unlocked, which is the simpler and friendlier
+  /// behaviour for a beginner who might complete things out of order.
+  void markIncomplete(String nodeId) {
+    final current = state[nodeId];
+    if (current == null) return;
+    current.status = SkillNodeStatus.inProgress;
+    current.dateCompleted = null;
+    _repo.saveNodeProgress(current);
+    state = {...state, nodeId: current};
+  }
+}
+
+final skillTreeProvider = NotifierProvider<SkillTreeNotifier, Map<String, SkillNodeProgress>>(
+  SkillTreeNotifier.new,
+);
+
+/// Derived: the current "what to practise next" suggestion.
+final practiceSuggestionProvider = Provider<PracticeSuggestion?>((ref) {
+  final progress = ref.watch(skillTreeProvider);
+  return suggestNextPractice(progress.values.toList());
+});
+
+/// All progress notes, newest first.
+class NotesNotifier extends Notifier<List<ProgressNote>> {
+  @override
+  List<ProgressNote> build() => ref.read(progressRepositoryProvider).getAllNotes();
+
+  Future<void> addNote({required String nodeId, required String text, required int rating}) async {
+    final repo = ref.read(progressRepositoryProvider);
+    await repo.addNote(nodeId: nodeId, text: text, rating: rating);
+    state = repo.getAllNotes();
+    ref.read(skillTreeProvider.notifier).markPracticed(nodeId);
+  }
+}
+
+final notesProvider = NotifierProvider<NotesNotifier, List<ProgressNote>>(NotesNotifier.new);
+
+/// Notes for one node, derived from [notesProvider].
+final notesForNodeProvider = Provider.family<List<ProgressNote>, String>((ref, nodeId) {
+  return ref.watch(notesProvider).where((n) => n.nodeId == nodeId).toList();
+});
+
+class SettingsNotifier extends Notifier<AppSettings> {
+  @override
+  AppSettings build() => ref.read(progressRepositoryProvider).getSettings();
+
+  Future<void> _save() => ref.read(progressRepositoryProvider).saveSettings(state);
+
+  void setThemeMode(AppThemeMode mode) {
+    state.themeMode = mode;
+    _save();
+    state = state; // notify listeners (same HiveObject instance, new values)
+  }
+
+  void setShowTechnicalFeedback(bool value) {
+    state.showTechnicalFeedback = value;
+    _save();
+    state = state;
+  }
+
+  /// Turns the daily reminder on/off. Requesting the OS permission and
+  /// scheduling/cancelling the actual notification is the caller's job
+  /// (it needs `BuildContext`-free async work the UI triggers), so this
+  /// only updates the stored preference.
+  void setRemindersEnabled(bool value) {
+    state.remindersEnabled = value;
+    _save();
+    state = state;
+  }
+
+  void setReminderTime(int hour, int minute) {
+    state.reminderHour = hour;
+    state.reminderMinute = minute;
+    _save();
+    state = state;
+  }
+}
+
+final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
+
+/// Node ids whose first-landing tip banner has been dismissed.
+class DismissedTipsNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() {
+    final repo = ref.read(progressRepositoryProvider);
+    return skillNodes.map((n) => n.id).where(repo.isTipDismissed).toSet();
+  }
+
+  void dismiss(String nodeId) {
+    ref.read(progressRepositoryProvider).dismissTip(nodeId);
+    state = {...state, nodeId};
+  }
+}
+
+final dismissedTipsProvider = NotifierProvider<DismissedTipsNotifier, Set<String>>(DismissedTipsNotifier.new);

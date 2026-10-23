@@ -1,0 +1,16 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# NOTE: key.properties and app/sideload-keystore.jks are committed on
+# purpose in this repo. Flutter's default advice is to never share a
+# keystore publicly, but this repo is private, and every release build
+# must be signed with the same key so the owner can install updates
+# without losing their on-device progress data. Do not ignore these two
+# files. See CLAUDE.md and the build brief, Section 2, for the reasoning.
+# If this repo is ever made public, remove the keystore history first.

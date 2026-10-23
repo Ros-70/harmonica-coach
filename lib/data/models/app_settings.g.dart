@@ -1,0 +1,99 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_settings.dart';
+
+// **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
+
+class AppSettingsAdapter extends TypeAdapter<AppSettings> {
+  @override
+  final typeId = 5;
+
+  @override
+  AppSettings read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return AppSettings(
+      harpKey: fields[0] == null ? 'C' : fields[0] as String,
+      themeMode: fields[1] == null
+          ? AppThemeMode.system
+          : fields[1] as AppThemeMode,
+      remindersEnabled: fields[2] == null ? false : fields[2] as bool,
+      reminderHour: fields[3] == null ? 19 : (fields[3] as num).toInt(),
+      reminderMinute: fields[4] == null ? 0 : (fields[4] as num).toInt(),
+      showTechnicalFeedback: fields[5] == null ? false : fields[5] as bool,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, AppSettings obj) {
+    writer
+      ..writeByte(6)
+      ..writeByte(0)
+      ..write(obj.harpKey)
+      ..writeByte(1)
+      ..write(obj.themeMode)
+      ..writeByte(2)
+      ..write(obj.remindersEnabled)
+      ..writeByte(3)
+      ..write(obj.reminderHour)
+      ..writeByte(4)
+      ..write(obj.reminderMinute)
+      ..writeByte(5)
+      ..write(obj.showTechnicalFeedback);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppSettingsAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class AppThemeModeAdapter extends TypeAdapter<AppThemeMode> {
+  @override
+  final typeId = 4;
+
+  @override
+  AppThemeMode read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return AppThemeMode.light;
+      case 1:
+        return AppThemeMode.dark;
+      case 2:
+        return AppThemeMode.system;
+      default:
+        return AppThemeMode.light;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, AppThemeMode obj) {
+    switch (obj) {
+      case AppThemeMode.light:
+        writer.writeByte(0);
+      case AppThemeMode.dark:
+        writer.writeByte(1);
+      case AppThemeMode.system:
+        writer.writeByte(2);
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppThemeModeAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}

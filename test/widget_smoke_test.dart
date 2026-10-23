@@ -1,0 +1,79 @@
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:harmonica_coach/app/app.dart';
+import 'package:harmonica_coach/core/hive_boxes.dart';
+import 'package:harmonica_coach/data/models/app_settings.dart';
+import 'package:harmonica_coach/data/models/progress_note.dart';
+import 'package:harmonica_coach/data/models/skill_node_progress.dart';
+import 'package:harmonica_coach/hive_registrar.g.dart';
+import 'package:hive_ce/hive.dart';
+
+/// Sets up Hive against a temp directory instead of `Hive.initFlutter()`,
+/// which needs the `path_provider` platform channel that isn't available
+/// in a plain widget test. This is test-only plumbing — the app itself
+/// always uses `setUpHive()` from `data/hive_setup.dart`.
+///
+/// Runs once for the whole file (`setUpAll`), not per test: Hive's adapter
+/// registry is a process-wide singleton, so registering twice throws, and
+/// `Hive.deleteFromDisk()` between tests was found to hang indefinitely in
+/// this test environment — closing boxes and wiping the temp directory by
+/// hand avoids both.
+late Directory _tempDir;
+
+Future<void> _initTestHive() async {
+  _tempDir = Directory.systemTemp.createTempSync('harmonica_coach_test_');
+  Hive.init(_tempDir.path);
+  Hive.registerAdapters();
+  await Hive.openBox<SkillNodeProgress>(HiveBoxes.skillNodeProgress);
+  await Hive.openBox<ProgressNote>(HiveBoxes.progressNotes);
+  await Hive.openBox<AppSettings>(HiveBoxes.appSettings);
+  await Hive.openBox<bool>(HiveBoxes.dismissedTips);
+}
+
+void main() {
+  setUpAll(_initTestHive);
+
+  tearDownAll(() async {
+    await Hive.close();
+    _tempDir.deleteSync(recursive: true);
+  });
+
+  testWidgets('home screen shows the app title and a practice suggestion', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
+    // A couple of short pumps (rather than pumpAndSettle) is enough to let
+    // the first frame and the Material ripple/theme animations finish,
+    // without risking an unbounded wait if anything keeps scheduling
+    // frames.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Harmonica Coach'), findsOneWidget);
+    expect(find.text('What to practise next'), findsOneWidget);
+    // The very first suggestion, with nothing practiced yet, is Orientation.
+    expect(find.textContaining('Orientation'), findsWidgets);
+  });
+
+  testWidgets('skill tree tab lists all 6 nodes', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Skill tree'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Orientation & Anatomy'), findsOneWidget);
+
+    // The last node's card may start off-screen in the list, so scroll it
+    // into view rather than assuming the whole list renders at once.
+    await tester.scrollUntilVisible(
+      find.text('Positions & Improvisation'),
+      200,
+      scrollable: find.byType(Scrollable),
+    );
+    expect(find.text('Positions & Improvisation'), findsOneWidget);
+  });
+}

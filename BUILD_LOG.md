@@ -128,11 +128,15 @@ screen a proper header. Nothing behavioural changed.
 
 **APK not visible on GitHub mobile app:** confirmed via the GitHub API —
 the `releases/` folder (and everything else built this session) only
-exists on branch `ccr-ca9d52a3-qdqb6h`, not on `main`. GitHub's mobile
+existed on branch `ccr-ca9d52a3-qdqb6h`, not on `main`. GitHub's mobile
 app (like its web UI) shows the default branch unless you switch
-branches, and nothing has been merged to `main` yet — that's the whole
-explanation, not a missing/failed upload. Asked the owner whether to
-merge; see the Decisions log once that's resolved.
+branches, and nothing had been merged to `main` yet — that was the
+whole explanation, not a missing/failed upload. **Resolved:** owner
+asked for it to be merged; `main` was fast-forwarded to match
+`ccr-ca9d52a3-qdqb6h` (a clean fast-forward, `main` was a direct
+ancestor, no conflicts). Future sessions: keep developing on your own
+working branch as usual; don't assume `main` should be kept in sync
+automatically going forward — merge again only if asked.
 
 ## Fixed after initial release: app crashed immediately on launch
 The owner reported the v0.3 APK installed but closed immediately on

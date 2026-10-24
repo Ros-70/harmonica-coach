@@ -140,10 +140,14 @@
 - **Repo URL:** github.com/Ros-70/harmonica-coach (private)
 - **Branch in use:** `ccr-ca9d52a3-qdqb6h` (this cloud session's working
   branch — the session environment requires developing/pushing here
-  rather than directly to `main`; merge to `main` separately if desired)
-- **Last commit summary:** Scaffold Flutter project and build v0.1
-  (skill tree, timeline, notes, scheduling)
-- **Last commit date:** 23 October 2026
+  rather than directly to `main`). **`main` was fast-forward merged to
+  match it on 24 October 2026**, at the owner's request, after they
+  noticed the APK wasn't visible browsing the repo in GitHub's mobile
+  app (it was only ever on the feature branch until then). A future
+  session should keep developing on its own `ccr-*` working branch as
+  usual, and merge to `main` again only if asked.
+- **Last commit summary:** Fix settings toggles, add visual polish
+- **Last commit date:** 24 October 2026
 
 ## 6. Testing
 - **Method:** Automated tests in the cloud build (incl. synthetic-tone tests for
@@ -216,6 +220,7 @@
 | 2026-10-24 | Fixed: settings toggles had no visible effect (owner-reported) | `SettingsNotifier` mutated the same `AppSettings` object and reassigned it to itself (`state = state`), which Riverpod treats as "nothing changed" (identical reference) — so no toggle on that screen ever visibly updated. Added `AppSettings.copyWith` and rewrote every setter to build a fresh instance. See BUILD_LOG.md. |
 | 2026-10-24 | Discovered: `await box.put(...)` on a Hive native-VM box hangs forever inside a `testWidgets()` body in this environment | Confirmed with a minimal reproduction (bare Hive init + put, no app code). Unrelated to the already-known widget-test shutdown hang. Going forward, Notifier/Hive logic is tested with a plain `test()` + bare `ProviderContainer()` (see `test/settings_notifier_test.dart`), not `testWidgets()`. Documented as a standing rule in CLAUDE.md. |
 | 2026-10-24 | Added consistent Material 3 component theming + per-topic icons (`lib/app/theme.dart`, `lib/data/content/skill_node_icons.dart`) | Owner asked for visual polish ("plain-jane" look). Purely cosmetic — cards, buttons, nav bar, inputs get rounded corners and warmer surface colors; no behavioural change. |
+| 2026-10-24 | Fast-forward merged `ccr-ca9d52a3-qdqb6h` into `main` | Owner noticed the APK wasn't visible on GitHub's mobile app — it only existed on the feature branch. `main` was a direct ancestor so this was a clean fast-forward, no conflicts. Done once, at explicit request; future sessions keep developing on their own working branch. |
 
 ## 8. Next session — start here
 - **Where we left off:** v0.1, v0.2 and v0.3 all built, checked, and

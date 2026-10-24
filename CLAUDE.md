@@ -59,6 +59,17 @@ beginner who doesn't know why.
   current Flutter stable on pub.dev. Prefer fewer packages. If an intended
   package (see the manifest, Section 3) is no longer maintained, substitute
   a maintained alternative and record the swap in the Decisions log.
+- If you ever change `namespace` or `applicationId` in
+  `android/app/build.gradle.kts`: also move every Kotlin/Java source file
+  under `android/app/src/main/kotlin/` (or `java/`) to match, and update
+  each file's `package` declaration. A mismatch compiles and builds
+  completely fine — `flutter analyze`, `flutter test`, and even `flutter
+  build apk --release` all succeed — but the app crashes immediately on
+  launch on a real device, because the manifest's launcher activity no
+  longer resolves to the actual compiled class. (This happened once,
+  during v0.3's release; see BUILD_LOG.md.) Verify with `aapt dump badging
+  <apk> | grep launchable-activity` and confirm a class with that exact
+  descriptor exists via `dexdump` on `classes.dex`, if in doubt.
 - Signing: every release must be signed with the same key so the owner can
   install updates without losing their local progress data (Hive is
   per-signing-key sandboxed on Android). If a dedicated sideload keystore

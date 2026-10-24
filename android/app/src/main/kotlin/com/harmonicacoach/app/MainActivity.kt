@@ -1,4 +1,4 @@
-package com.harmonicacoach.harmonica_coach
+package com.harmonicacoach.app
 
 import io.flutter.embedding.android.FlutterActivity
 

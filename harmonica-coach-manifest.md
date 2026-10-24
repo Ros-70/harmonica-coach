@@ -166,6 +166,12 @@
     container) — synthetic signals are the proof per the build brief.
     The owner must test Practice mode with a real harmonica; see
     `releases/RELEASE_NOTES.md`'s checklist.
+- **Known bugs / open issues:** none currently open. (Fixed: the v0.3
+  APK crashed immediately on launch due to a package-mismatch build
+  defect — see the 2026-10-24 decisions log entry below and
+  BUILD_LOG.md. This cloud session has no real device or emulator to
+  install-test on, so the owner's report was the only way this surfaced
+  — re-confirm the fix on a real device.)
   - Not yet tested on an actual emulator/device — this cloud session has
     no display; the owner should sideload the v0.3 APK (at the end of
     this development) onto the Pixel 4a emulator and the OnePlus 12.
@@ -206,6 +212,7 @@
 | 2026-10-23 | Octave-error defence is a narrowed frequency search range (180 Hz-2300 Hz), not extra harmonic analysis | Simpler and sufficient: nearly every octave-error candidate for a harmonica note falls outside the instrument's actual playable range, so restricting the search range rules them out structurally. |
 | 2026-10-23 | `HarpConfig.nearestTone` takes an optional `preferWhenTied` tie-breaker | Hole 2 draw and hole 3 blow are tuned to the exact same pitch (G4) on a real Richter-tuned harmonica — pitch alone can never tell them apart. Practice mode always knows which hole it's listening for, so it passes that as the tie-break rather than guessing. |
 | 2026-10-23 | Practice mode is ungraded with no history/storage yet | Matches the build brief exactly: test mode (scored, with history) is v0.4, not v0.3. Keeps the feature set honest about what's actually been built. |
+| 2026-10-24 | Fixed: v0.3 APK crashed immediately on launch (owner-reported, Android 16) | `MainActivity.kt`'s package/folder was never updated when `namespace`/`applicationId` changed to `com.harmonicacoach.app` during Section 2's setup — the manifest's launcher activity didn't match the actual compiled class. Fixed, verified via `aapt`/`dexdump`, rebuilt, re-signed with the same key. See BUILD_LOG.md for full detail and the new standing rule added to CLAUDE.md. |
 
 ## 8. Next session — start here
 - **Where we left off:** v0.1, v0.2 and v0.3 all built, checked, and

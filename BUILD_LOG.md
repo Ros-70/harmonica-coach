@@ -84,3 +84,35 @@ real release is v0.3, not a v0.2 fallback.
 ## Open problems
 None blocking. The one thing worth remembering (see "Checks" above):
 the widget-test shutdown hang is a container quirk, not a code bug.
+
+## Fixed after initial release: app crashed immediately on launch
+The owner reported the v0.3 APK installed but closed immediately on
+opening, on an Android 16 phone. Root cause: when the Android
+`namespace`/`applicationId` was set to `com.harmonicacoach.app` back in
+Section 2's project setup, the `MainActivity.kt` source file was never
+moved out of its original `flutter create`-generated location/package
+(`com.harmonicacoach.harmonica_coach`). The manifest's launcher activity
+resolved to `com.harmonicacoach.app.MainActivity`, but the actual
+compiled class was `com.harmonicacoach.harmonica_coach.MainActivity` —
+so Android couldn't find the class at launch and the app died
+immediately, every time, on every device (not Android-16-specific; it
+would have failed the same way on any version).
+
+Fixed by moving the file to
+`android/app/src/main/kotlin/com/harmonicacoach/app/MainActivity.kt`
+and updating its `package` declaration to match. Verified two ways
+after rebuilding: `aapt dump badging` shows
+`launchable-activity: name='com.harmonicacoach.app.MainActivity'`, and
+`dexdump` on the built APK's `classes.dex` confirms a compiled class at
+exactly that descriptor (`Lcom/harmonicacoach/app/MainActivity;`).
+Rebuilt, re-signed with the same sideload keystore (confirmed same
+SHA-256), and replaced `releases/HarmonicaCoach-v0.3.apk` in place —
+still version `0.3.0+3`, no version bump, since this fixes a build
+defect in the same release rather than shipping new functionality.
+
+**Lesson for later sessions:** whenever `namespace` or `applicationId`
+changes in `android/app/build.gradle.kts`, check that every Kotlin/Java
+source file's `package` declaration (and folder path) still matches —
+Gradle will happily compile a mismatch without any warning, and it only
+surfaces as a runtime crash on a real device, never in `flutter
+analyze`, `flutter test`, or even a successful `flutter build apk`.

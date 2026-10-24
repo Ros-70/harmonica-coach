@@ -54,4 +54,27 @@ class AppSettings extends HiveObject {
   /// feedback (see CLAUDE.md).
   @HiveField(5)
   bool showTechnicalFeedback;
+
+  /// A fresh copy with the given fields replaced. Used by
+  /// `SettingsNotifier` so each change produces a genuinely new object —
+  /// Riverpod only notifies watchers when the state reference actually
+  /// changes, and mutating-then-reassigning the same object silently
+  /// does nothing (that was a real bug here once; see BUILD_LOG.md).
+  AppSettings copyWith({
+    String? harpKey,
+    AppThemeMode? themeMode,
+    bool? remindersEnabled,
+    int? reminderHour,
+    int? reminderMinute,
+    bool? showTechnicalFeedback,
+  }) {
+    return AppSettings(
+      harpKey: harpKey ?? this.harpKey,
+      themeMode: themeMode ?? this.themeMode,
+      remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+      reminderHour: reminderHour ?? this.reminderHour,
+      reminderMinute: reminderMinute ?? this.reminderMinute,
+      showTechnicalFeedback: showTechnicalFeedback ?? this.showTechnicalFeedback,
+    );
+  }
 }

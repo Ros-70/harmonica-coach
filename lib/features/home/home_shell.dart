@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data/content/skill_node_icons.dart';
 import '../glossary/glossary_screen.dart';
 import '../notes/notes_screen.dart';
 import '../practice/practice_mode_screen.dart';
@@ -59,6 +60,7 @@ class _HomeTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final suggestion = ref.watch(practiceSuggestionProvider);
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -74,31 +76,61 @@ class _HomeTab extends ConsumerWidget {
             tooltip: 'Settings',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [colors.primaryContainer, colors.surfaceContainerHigh],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: colors.primary,
+                  child: Icon(Icons.graphic_eq, color: colors.onPrimary, size: 28),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    'This app teaches 10-hole diatonic harmonica step by step, '
+                    'and — in Practice mode — actually listens to you play. '
+                    "Everything stays on this phone; nothing is ever uploaded.",
+                    style: TextStyle(color: colors.onPrimaryContainer, height: 1.35),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           if (suggestion != null)
             Card(
               child: ListTile(
-                leading: const Icon(Icons.north_east, size: 28),
-                title: const Text('What to practise next'),
-                subtitle: Text(suggestion.message),
+                contentPadding: const EdgeInsets.all(16),
+                leading: CircleAvatar(
+                  radius: 24,
+                  backgroundColor: colors.secondaryContainer,
+                  child: Icon(skillNodeIcon(suggestion.nodeId), color: colors.onSecondaryContainer),
+                ),
+                title: const Text('What to practise next', style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(suggestion.message)),
                 isThreeLine: true,
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => NodeDetailScreen(nodeId: suggestion.nodeId)),
                 ),
               ),
             ),
-          const SizedBox(height: 8),
-          Text(
-            'Welcome. This app teaches 10-hole diatonic harmonica step by '
-            'step, and — once you reach Practice mode — listens to you play '
-            'and tells you how close you are. Everything stays on this '
-            'phone; nothing is ever uploaded.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
         ],
       ),
     );

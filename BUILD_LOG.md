@@ -82,8 +82,57 @@ real release is v0.3, not a v0.2 fallback.
    (e.g. a `TestAttempt` box) rather than reworking what's there.
 
 ## Open problems
-None blocking. The one thing worth remembering (see "Checks" above):
-the widget-test shutdown hang is a container quirk, not a code bug.
+None blocking. The two things worth remembering (see "Checks" above and
+the next two sections): the widget-test shutdown hang is a container
+quirk, not a code bug; and Hive box writes hang forever if awaited
+inside a `testWidgets` body in this environment (also not an app bug —
+see below).
+
+## Fixed after owner testing: settings toggles did nothing, plus a visual pass
+The owner reported (after installing the crash-fixed v0.3 APK) that the
+Settings screen opened but none of its toggles had any visible effect,
+and asked for general visual polish, and noticed the APK wasn't visible
+browsing the repo on GitHub's mobile app.
+
+**Settings bug, root cause:** `SettingsNotifier` mutated the current
+`AppSettings` object's fields in place and then did `state = state` to
+"notify listeners". Riverpod only notifies watchers when the state
+*reference* changes — reassigning the exact same object is a silent
+no-op. Every toggle visually did nothing, even though the value was
+technically saved to Hive underneath. Fixed by adding `AppSettings.
+copyWith(...)` and having every setter in `SettingsNotifier` build a
+genuinely new instance via it before saving + assigning `state`.
+
+**A real testing pitfall found and worked around along the way:** while
+writing a regression test for this, discovered that `await box.put(...)`
+on a Hive native-VM-backed box hangs forever when called from inside a
+`testWidgets()` body in this project's test environment — confirmed with
+a minimal reproduction using nothing but `Hive.init` + `await box.put()`,
+no app or provider involved at all, and confirmed it is unrelated to
+`tester.pump()` fake-clock timing (tried `tester.runAsync()` with a real
+delay; still hung). This is a Hive_ce + `flutter_test` interaction, not
+an app bug, and is unrelated to the separate, already-documented
+widget-test-shutdown hang below. **Consequence for future sessions:**
+never write a `testWidgets` test that awaits a real Hive box write
+(directly or via a notifier) — test that logic with a plain `test()` and
+a bare `ProviderContainer()` instead (see `settings_notifier_test.dart`
+for the pattern), and keep `testWidgets` tests to UI structure/navigation
+assertions that don't require a Hive write to actually resolve.
+
+**Visual pass:** expanded `lib/app/theme.dart` with consistent component
+theming (cards, buttons, nav bar, inputs, sheets — rounded corners,
+warmer surface colors) instead of bare Material defaults; added a
+per-topic icon (`lib/data/content/skill_node_icons.dart`) used on the
+skill tree list and the home screen's suggestion card; gave the home
+screen a proper header. Nothing behavioural changed.
+
+**APK not visible on GitHub mobile app:** confirmed via the GitHub API —
+the `releases/` folder (and everything else built this session) only
+exists on branch `ccr-ca9d52a3-qdqb6h`, not on `main`. GitHub's mobile
+app (like its web UI) shows the default branch unless you switch
+branches, and nothing has been merged to `main` yet — that's the whole
+explanation, not a missing/failed upload. Asked the owner whether to
+merge; see the Decisions log once that's resolved.
 
 ## Fixed after initial release: app crashed immediately on launch
 The owner reported the v0.3 APK installed but closed immediately on

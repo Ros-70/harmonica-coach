@@ -59,6 +59,23 @@ beginner who doesn't know why.
   current Flutter stable on pub.dev. Prefer fewer packages. If an intended
   package (see the manifest, Section 3) is no longer maintained, substitute
   a maintained alternative and record the swap in the Decisions log.
+- When writing a Riverpod `Notifier` setter that mutates a Hive object
+  and saves it: build a genuinely new instance (a `copyWith`) before
+  assigning it to `state`, never mutate-then-reassign the same object
+  (`state = state`). Riverpod only notifies watchers when the state
+  *reference* changes — reassigning an identical object is a silent
+  no-op, and the exact bug that made every Settings toggle do nothing in
+  v0.3 (see BUILD_LOG.md). Any `Notifier<SomeHiveObject>` is at risk of
+  this; the fix pattern is `AppSettings.copyWith` in
+  `lib/data/models/app_settings.dart`.
+- Never write a `testWidgets()` test that awaits a real Hive box write
+  (directly, or indirectly via a Notifier/repository call) — it hangs
+  forever in this project's test environment, confirmed with a minimal
+  reproduction with no app code involved at all (see BUILD_LOG.md).
+  Test that logic with a plain `test()` and a bare `ProviderContainer()`
+  instead (pattern: `test/settings_notifier_test.dart`); keep
+  `testWidgets` tests to UI structure/navigation that doesn't need a
+  Hive write to actually resolve.
 - If you ever change `namespace` or `applicationId` in
   `android/app/build.gradle.kts`: also move every Kotlin/Java source file
   under `android/app/src/main/kotlin/` (or `java/`) to match, and update

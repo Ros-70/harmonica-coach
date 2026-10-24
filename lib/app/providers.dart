@@ -127,36 +127,28 @@ class SettingsNotifier extends Notifier<AppSettings> {
   @override
   AppSettings build() => ref.read(progressRepositoryProvider).getSettings();
 
-  Future<void> _save() => ref.read(progressRepositoryProvider).saveSettings(state);
-
-  void setThemeMode(AppThemeMode mode) {
-    state.themeMode = mode;
-    _save();
-    state = state; // notify listeners (same HiveObject instance, new values)
+  /// Saves [updated] and makes it the new state. Always builds a fresh
+  /// [AppSettings] via `copyWith` rather than mutating the current one in
+  /// place — Riverpod only notifies watchers when the state reference
+  /// actually changes, so reassigning the same mutated object is a no-op
+  /// that looks like a bug report ("none of the toggles work").
+  Future<void> _applyAndSave(AppSettings updated) async {
+    await ref.read(progressRepositoryProvider).saveSettings(updated);
+    state = updated;
   }
 
-  void setShowTechnicalFeedback(bool value) {
-    state.showTechnicalFeedback = value;
-    _save();
-    state = state;
-  }
+  void setThemeMode(AppThemeMode mode) => _applyAndSave(state.copyWith(themeMode: mode));
+
+  void setShowTechnicalFeedback(bool value) => _applyAndSave(state.copyWith(showTechnicalFeedback: value));
 
   /// Turns the daily reminder on/off. Requesting the OS permission and
   /// scheduling/cancelling the actual notification is the caller's job
   /// (it needs `BuildContext`-free async work the UI triggers), so this
   /// only updates the stored preference.
-  void setRemindersEnabled(bool value) {
-    state.remindersEnabled = value;
-    _save();
-    state = state;
-  }
+  void setRemindersEnabled(bool value) => _applyAndSave(state.copyWith(remindersEnabled: value));
 
-  void setReminderTime(int hour, int minute) {
-    state.reminderHour = hour;
-    state.reminderMinute = minute;
-    _save();
-    state = state;
-  }
+  void setReminderTime(int hour, int minute) =>
+      _applyAndSave(state.copyWith(reminderHour: hour, reminderMinute: minute));
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);

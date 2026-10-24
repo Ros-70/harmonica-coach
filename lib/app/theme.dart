@@ -1,16 +1,109 @@
 import 'package:flutter/material.dart';
 
-/// A small, warm palette — nothing fancy, just a consistent light and dark
-/// theme so the "theme: light/dark/system" setting has something real to
-/// switch between.
-const _seedColor = Color(0xFF8A5A3B); // a harmonica-cover-plate brass/brown
+/// A warm, harmonica-inspired palette (a cover-plate brass/brown) plus
+/// consistent shapes, spacing and component styling across the whole
+/// app — so every screen reads as one app rather than a stack of
+/// default Material widgets.
+const _seedColor = Color(0xFF8A5A3B);
 
-ThemeData buildLightTheme() => ThemeData(
-  useMaterial3: true,
-  colorScheme: ColorScheme.fromSeed(seedColor: _seedColor, brightness: Brightness.light),
-);
+const _cardRadius = 16.0;
+const _buttonRadius = 12.0;
 
-ThemeData buildDarkTheme() => ThemeData(
-  useMaterial3: true,
-  colorScheme: ColorScheme.fromSeed(seedColor: _seedColor, brightness: Brightness.dark),
-);
+ThemeData buildLightTheme() => _buildTheme(Brightness.light);
+ThemeData buildDarkTheme() => _buildTheme(Brightness.dark);
+
+ThemeData _buildTheme(Brightness brightness) {
+  final colorScheme = ColorScheme.fromSeed(seedColor: _seedColor, brightness: brightness);
+
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: colorScheme,
+    scaffoldBackgroundColor: colorScheme.surface,
+    visualDensity: VisualDensity.comfortable,
+
+    appBarTheme: AppBarTheme(
+      backgroundColor: colorScheme.surface,
+      foregroundColor: colorScheme.onSurface,
+      centerTitle: false,
+      elevation: 0,
+      scrolledUnderElevation: 2,
+      titleTextStyle: TextStyle(
+        color: colorScheme.onSurface,
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: colorScheme.surfaceContainerHigh,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_cardRadius)),
+    ),
+
+    chipTheme: ChipThemeData(
+      backgroundColor: colorScheme.surfaceContainerHighest,
+      labelStyle: TextStyle(color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600),
+      side: BorderSide.none,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+    ),
+
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonRadius)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonRadius)),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+    ),
+
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonRadius))),
+    ),
+
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(_buttonRadius), borderSide: BorderSide.none),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    ),
+
+    listTileTheme: ListTileThemeData(
+      iconColor: colorScheme.primary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: colorScheme.surfaceContainer,
+      indicatorColor: colorScheme.primaryContainer,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          color: states.contains(WidgetState.selected) ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
+        ),
+      ),
+    ),
+
+    dividerTheme: DividerThemeData(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonRadius)),
+    ),
+
+    bottomSheetTheme: BottomSheetThemeData(
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: colorScheme.surfaceContainerLow,
+    ),
+
+    sliderTheme: SliderThemeData(activeTrackColor: colorScheme.primary, thumbColor: colorScheme.primary),
+  );
+}

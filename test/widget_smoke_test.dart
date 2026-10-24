@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmonica_coach/app/app.dart';
@@ -115,4 +115,14 @@ void main() {
     expect(find.text('Start listening'), findsOneWidget);
     expect(find.text('Hole 1 blow'), findsOneWidget);
   });
+
+  // Settings toggles have their own regression test in
+  // settings_notifier_test.dart, as a plain `test()` rather than a
+  // `testWidgets()` here. Reason: this container's Hive setup (native VM
+  // backend, file-based box) reliably hangs forever on any `await
+  // box.put(...)` when called from inside a `testWidgets` body — even in
+  // complete isolation, with no app or provider involved at all. That's
+  // a Hive_ce + flutter_test interaction, not a bug in this app; a plain
+  // `test()` (real event loop, no fake-async widget-test zone) exercises
+  // the exact same SettingsNotifier/Hive code path without that problem.
 }

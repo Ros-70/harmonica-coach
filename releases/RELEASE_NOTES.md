@@ -57,15 +57,17 @@ short checklist of questions worth asking yourself about the video
 Videos play right inside the app; if a video won't play embedded, there's
 a button to open it in the YouTube app instead.
 
-### Practice mode — the app listens to you play (v0.3)
+### Practice mode — the app listens to you play (v0.3, redesigned since)
 This is the headline feature. Open the **Practice** tab (the microphone
-icon), pick a note from the arrows at the top (e.g. "Hole 4 blow"), tap
-**Start listening**, and play that note on your real harmonica. The app
-listens through your phone's microphone and tells you, in plain
-language, how close you were — e.g. "Right in the pocket!" or "A little
-low — relax your mouth slightly." There's a toggle in Settings
-("Show technical reading") if you'd like the precise number (in cents)
-alongside the plain-language feedback.
+icon), pick a note from the arrows at the top (e.g. "Hole 4 blow"), and
+tap **Start listening**. Play that note on your real harmonica during
+the 4-second countdown that appears — while it counts down, a live dial
+shows in real time how close you are to the target note. When the
+countdown ends, the app gives you one plain-language verdict that stays
+on screen until you tap "Start listening" again — e.g. "Right in the
+pocket!" or "A little low — relax your mouth slightly." There's a toggle
+in Settings ("Show technical reading") if you'd like the precise number
+(in cents) shown alongside the plain-language verdict.
 
 Practice mode is **ungraded** — just try it, as many times as you like,
 on any note, any time. Nothing here is scored or saved to a history yet
@@ -74,11 +76,40 @@ on any note, any time. Nothing here is scored or saved to a history yet
 The app asks for microphone permission the first time you tap "Start
 listening" in Practice mode — never before, and never anywhere else.
 
+### Settings: color palette and text size (owner feedback round)
+Settings now has a palette picker (a warm "Brass" default plus five
+pastel options) and a font-size slider, in addition to the original
+harp key, appearance (light/dark/system), reminder, and technical-reading
+settings.
+
+### Notes and videos can now be edited and deleted (owner feedback round)
+On any topic's page, and on the all-Notes and all-Videos screens, tap a
+note or video to edit or delete it — this didn't used to be possible.
+
+### A note on each video, and non-YouTube links (owner feedback round)
+When you file a video, you can add a short personal note (shown in
+italics wherever that video is listed). Filing also now accepts links
+from outside YouTube — paste any link; if it's not a YouTube link you
+type the title yourself (no automatic fetch is possible for an
+unrecognised site), and it opens in your browser or the relevant app
+instead of playing embedded.
+
+### All your videos in one place (owner feedback round)
+The Home screen's app bar now has a "Video library" icon, listing every
+video you've filed across every topic in one screen — like the Notes
+tab already did for notes.
+
+### A harmonica care guide (owner feedback round)
+A new guide (Home app bar, and also linked from Settings) covering how a
+harmonica is built, how to hold it, how to clean it, how to store it, and
+common issues to watch for.
+
 ## What uses the internet
 Exactly two things, both only when you ask for them:
-1. Fetching a pasted video's title/thumbnail (tapping "fetch" when
-   adding a video).
-2. Playing an embedded video.
+1. Fetching a pasted YouTube video's title/thumbnail (tapping "fetch"
+   when adding a video).
+2. Playing an embedded YouTube video, or opening a non-YouTube link you
+   filed.
 
 Nothing else — no accounts, no analytics, no ads, no background syncing.
 Everything else lives only on your phone.
@@ -140,21 +171,40 @@ OnePlus 12):
   embedded in the app. Try the "open in YouTube app" button too.
 - [ ] **Practice mode — the big one.** Open the Practice tab. Pick
   "Hole 4 blow" with the arrows. Tap "Start listening" (grant
-  microphone permission when asked). **Play hole 4 blow on your real
-  harmonica.** You should see live feedback within a second or two.
-  Then try:
+  microphone permission when asked), and **play hole 4 blow on your
+  real harmonica during the countdown.** You should see the dial move in
+  real time, then one verdict appear once the countdown ends. Then try:
   - Playing it cleanly — you should see something like "Right in the
     pocket!"
-  - Playing a different hole on purpose — the app should say which
+  - Playing a different hole on purpose — the verdict should say which
     hole it actually heard.
-  - Playing very softly, or staying silent — it should just keep
-    listening quietly, not report a false note.
+  - Playing very softly, or staying silent during the countdown — it
+    should not report a false note.
   - Turning on "Show technical reading" in Settings and checking the
-    cents number appears alongside the plain-language feedback.
+    cents number appears alongside the plain-language verdict.
   - Trying a few different holes/breaths across the full range (low
     end, like hole 1, and high end, like hole 10).
-- [ ] **Theme.** In Settings, switch between light, dark, and "match
-  system" — confirm the whole app actually changes.
+- [ ] **Theme and palette.** In Settings, switch between light, dark,
+  and "match system" — confirm the whole app changes. Then tap a
+  different palette swatch and confirm the app's accent color changes.
+- [ ] **Font size.** In Settings, move the text-size slider and confirm
+  text throughout the app gets visibly larger/smaller.
+- [ ] **Edit/delete a note.** On any topic or the Notes tab, tap an
+  existing note, edit its text, save, and confirm it updated. Then
+  delete a note and confirm it's gone.
+- [ ] **Video note + non-YouTube link.** File a video with a short note
+  — confirm the note shows in italics under it. Then try filing a
+  non-YouTube link (any ordinary webpage URL) — confirm it asks you to
+  type a title and opens externally when tapped, rather than embedding.
+- [ ] **Video library.** Tap the Video library icon on Home — confirm
+  it lists every video you've filed, across topics, and that edit/delete
+  work there too.
+- [ ] **Care guide.** Tap the care guide icon on Home (or the link in
+  Settings) and confirm it opens and reads sensibly.
+- [ ] **Bottom nav bar overlap.** On a phone with on-screen (gesture or
+  button) navigation, open "What to practise next" and scroll to the
+  bottom — confirm nothing is hidden behind the system navigation bar.
+  Check a bottom sheet (e.g. adding a note) the same way.
 
 If anything on this list doesn't work the way it's described, that's
 useful to know — note which step, and what happened instead.

@@ -17,7 +17,7 @@
   through v0.3 built as one development, per the build brief. Next
   development (not started): v0.4 + v1.0.
 - **Date started:** 23 October 2026
-- **Last updated:** 23 October 2026
+- **Last updated:** 24 October 2026
 
 ## 2. What the app does
 - **Problem it solves:** A true beginner with no musical background and no
@@ -87,6 +87,10 @@
     itself (`lib/services/pitch/yin_pitch_detector.dart`) is pure Dart —
     a YIN implementation written and tested for this app, per the build
     brief, not a third-party pitch-detection package.
+  - v0.3.1 (owner feedback round): `url_launcher` (already a transitive
+    dependency via `youtube_player_flutter`, now used directly to open
+    non-YouTube video links and to open a chosen video in the YouTube
+    app) — no new package added.
 - **Signing:** one dedicated sideload keystore, committed (repo is
   private) at `android/app/sideload-keystore.jks`, wired via
   `android/key.properties`. Must be reused for every future build —
@@ -135,6 +139,15 @@
     installer for a fresh cloud session.
   - `scripts/run_flutter_tests.sh` — test runner wrapper that works
     around this container's widget-test shutdown hang (see BUILD_LOG.md).
+  - v0.3.1 (owner feedback round) additions: `lib/app/color_palettes.dart`
+    (the Settings palette options); `lib/data/content/care_guide_content.dart`
+    + `lib/features/care_guide/care_guide_screen.dart` (harmonica care
+    guide); `lib/features/content/video_library_screen.dart` +
+    `lib/features/content/widgets/video_item_tile.dart` (all-videos
+    screen + shared tile with edit/delete); `lib/features/notes/widgets/note_list_tile.dart`
+    (shared note tile with edit/delete); `lib/features/practice/widgets/cents_gauge.dart`
+    (the live tuning-dial `CustomPainter` used in the redesigned Practice
+    mode).
 
 ## 5. GitHub
 - **Repo URL:** github.com/Ros-70/harmonica-coach (private)
@@ -146,7 +159,10 @@
   app (it was only ever on the feature branch until then). A future
   session should keep developing on its own `ccr-*` working branch as
   usual, and merge to `main` again only if asked.
-- **Last commit summary:** Fix settings toggles, add visual polish
+- **Last commit summary:** Owner feedback round 3 — palette/font settings,
+  note + video edit/delete, non-YouTube video links, video library
+  screen, redesigned timed Practice mode with live dial, care guide,
+  nav-bar SafeArea fixes
 - **Last commit date:** 24 October 2026
 
 ## 6. Testing
@@ -154,16 +170,18 @@
   pitch detection) → emulator → physical device with a real harmonica
 - **Emulator/device used:** Pixel 4a emulator (Android 15, API 35); OnePlus 12
 - **What has been tested and works:**
-  - `flutter analyze`: clean, no issues (through v0.3).
-  - Unit tests (306 as of v0.3): harp frequency→cents math and
-    nearest-tone lookup; the "what to practise next" suggestion rule;
-    YouTube link/id parsing; and 280+ synthetic-signal pitch-detection
-    tests — all 20 notes, offsets of exactly on pitch and ±10/±25/±45
-    cents, with and without added background noise, asserting correct
-    hole/breath and cents within tolerance (±5 cents clean, ±12 noisy).
-  - Widget tests (5 as of v0.3): home suggestion card; skill-tree list;
-    a node's empty-videos gap prompt; Practice tab renders unlocked
-    with a target note and "Start listening".
+  - `flutter analyze`: clean, no issues (through the owner feedback
+    round 3 update).
+  - Unit tests (310 as of the feedback round 3 update): harp
+    frequency→cents math and nearest-tone lookup; the "what to practise
+    next" suggestion rule; YouTube link/id parsing; and 280+
+    synthetic-signal pitch-detection tests — all 20 notes, offsets of
+    exactly on pitch and ±10/±25/±45 cents, with and without added
+    background noise, asserting correct hole/breath and cents within
+    tolerance (±5 cents clean, ±12 noisy).
+  - Widget tests (4 as of the feedback round 3 update): home suggestion
+    card; skill-tree list; a node's empty-videos gap prompt; Practice
+    tab renders unlocked with a target note and "Start listening".
   - `flutter build apk --release`: succeeds every time, output verified
     signed with the sideload keystore (not debug).
   - **Not tested:** real microphone input (no mic in this cloud
@@ -221,6 +239,12 @@
 | 2026-10-24 | Discovered: `await box.put(...)` on a Hive native-VM box hangs forever inside a `testWidgets()` body in this environment | Confirmed with a minimal reproduction (bare Hive init + put, no app code). Unrelated to the already-known widget-test shutdown hang. Going forward, Notifier/Hive logic is tested with a plain `test()` + bare `ProviderContainer()` (see `test/settings_notifier_test.dart`), not `testWidgets()`. Documented as a standing rule in CLAUDE.md. |
 | 2026-10-24 | Added consistent Material 3 component theming + per-topic icons (`lib/app/theme.dart`, `lib/data/content/skill_node_icons.dart`) | Owner asked for visual polish ("plain-jane" look). Purely cosmetic — cards, buttons, nav bar, inputs get rounded corners and warmer surface colors; no behavioural change. |
 | 2026-10-24 | Fast-forward merged `ccr-ca9d52a3-qdqb6h` into `main` | Owner noticed the APK wasn't visible on GitHub's mobile app — it only existed on the feature branch. `main` was a direct ancestor so this was a clean fast-forward, no conflicts. Done once, at explicit request; future sessions keep developing on their own working branch. |
+| 2026-10-24 | `ContentItem.videoId` made nullable, `externalUrl` added as the alternative (constructor-asserted exactly-one-of) rather than a separate model | Keeps one model/box for "a filed video" regardless of source, so every existing screen that lists `ContentItem`s (node detail, the new video library) works for both kinds with one shared tile widget, rather than branching per-screen. |
+| 2026-10-24 | Non-YouTube links get no automatic title/thumbnail fetch, open externally via `url_launcher` instead of an embedded player | oEmbed is YouTube-specific; fetching metadata from an arbitrary URL would mean a new, unvetted network call to an owner-chosen host, which the privacy rule in CLAUDE.md doesn't allow. A manually-typed title keeps filing a one-step action instead of a blocked one. |
+| 2026-10-24 | Settings gets a 6-swatch palette (one warm default + five pastel options) feeding `ColorScheme.fromSeed`, not a full custom-theme builder | Owner asked for "mostly pastel" options specifically; a fixed small set stays easy for a beginner to pick from and keeps every screen's contrast/accessibility already validated by Material 3's seed-color algorithm, rather than letting arbitrary color combinations break readability. |
+| 2026-10-24 | Font size is a single slider (0.85x-1.3x) applied globally via `MediaQuery`/`TextScaler`, not a per-screen setting | One simple control matches how the owner described the request; scoping it per-screen would add real complexity for a benefit the owner didn't ask for. |
+| 2026-10-24 | Practice mode redesign: a short visible countdown + live dial, then one stable averaged verdict, rather than either alone | Owner asked for both a timer-then-single-verdict approach and a real-time dial, and explicitly invited a different implementation if better — combining them (dial live during the countdown, verdict stable after) gives real-time positional feedback without recreating the flickering-text problem the owner reported, since the *text* never changes mid-reading. |
+| 2026-10-24 | Bottom-bar overlap fixed with per-screen `SafeArea(top: false)`, not one app-level `SafeArea` | The bottom navigation shell already reserves its own bottom inset; wrapping the whole app in another `SafeArea` would double-pad every screen under it. Applying it individually to pushed routes and bottom sheets (which don't get the shell's handling) fixes exactly the screens the owner reported without affecting the ones that already worked. |
 
 ## 8. Next session — start here
 - **Where we left off:** v0.1, v0.2 and v0.3 all built, checked, and

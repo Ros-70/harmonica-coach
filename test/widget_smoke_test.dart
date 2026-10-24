@@ -44,7 +44,9 @@ void main() {
     _tempDir.deleteSync(recursive: true);
   });
 
-  testWidgets('home screen shows the app title and a practice suggestion', (tester) async {
+  testWidgets('home screen shows the app title and a practice suggestion', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
     // A couple of short pumps (rather than pumpAndSettle) is enough to let
     // the first frame and the Material ripple/theme animations finish,
@@ -80,7 +82,9 @@ void main() {
     expect(find.text('Positions & Improvisation'), findsOneWidget);
   });
 
-  testWidgets('node detail screen shows the empty-videos gap prompt', (tester) async {
+  testWidgets('node detail screen shows the empty-videos gap prompt', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -96,13 +100,18 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('No videos filed for this node yet'),
       300,
-      scrollable: find.descendant(of: find.byType(NodeDetailScreen), matching: find.byType(Scrollable)),
+      scrollable: find.descendant(
+        of: find.byType(NodeDetailScreen),
+        matching: find.byType(Scrollable),
+      ),
     );
     expect(find.text('No videos filed for this node yet'), findsOneWidget);
     expect(find.text('Add a video'), findsOneWidget);
   });
 
-  testWidgets('practice tab is reachable and shows a target note, unlocked', (tester) async {
+  testWidgets('practice tab is reachable and shows a target note, unlocked', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

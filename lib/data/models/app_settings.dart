@@ -24,6 +24,8 @@ class AppSettings extends HiveObject {
     this.reminderHour = 19,
     this.reminderMinute = 0,
     this.showTechnicalFeedback = false,
+    this.colorPaletteId = 'brass',
+    this.fontScale = 1.0,
   });
 
   /// Which harp config to use (see `harp_config.dart`). Only "C" exists
@@ -55,6 +57,17 @@ class AppSettings extends HiveObject {
   @HiveField(5)
   bool showTechnicalFeedback;
 
+  /// Which entry in `lib/app/color_palettes.dart` to seed the app's
+  /// color scheme from. Stored as a string id (not an index) so palettes
+  /// can be reordered or added later without remapping old values.
+  @HiveField(6)
+  String colorPaletteId;
+
+  /// Multiplies the app's base text size. 1.0 = default; the Settings
+  /// screen offers roughly 0.85-1.3.
+  @HiveField(7)
+  double fontScale;
+
   /// A fresh copy with the given fields replaced. Used by
   /// `SettingsNotifier` so each change produces a genuinely new object —
   /// Riverpod only notifies watchers when the state reference actually
@@ -67,6 +80,8 @@ class AppSettings extends HiveObject {
     int? reminderHour,
     int? reminderMinute,
     bool? showTechnicalFeedback,
+    String? colorPaletteId,
+    double? fontScale,
   }) {
     return AppSettings(
       harpKey: harpKey ?? this.harpKey,
@@ -74,7 +89,10 @@ class AppSettings extends HiveObject {
       remindersEnabled: remindersEnabled ?? this.remindersEnabled,
       reminderHour: reminderHour ?? this.reminderHour,
       reminderMinute: reminderMinute ?? this.reminderMinute,
-      showTechnicalFeedback: showTechnicalFeedback ?? this.showTechnicalFeedback,
+      showTechnicalFeedback:
+          showTechnicalFeedback ?? this.showTechnicalFeedback,
+      colorPaletteId: colorPaletteId ?? this.colorPaletteId,
+      fontScale: fontScale ?? this.fontScale,
     );
   }
 }

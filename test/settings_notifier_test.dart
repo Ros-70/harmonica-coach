@@ -50,17 +50,20 @@ void main() {
     tempDir.deleteSync(recursive: true);
   });
 
-  test('setShowTechnicalFeedback actually updates the provider state', () async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'setShowTechnicalFeedback actually updates the provider state',
+    () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    expect(container.read(settingsProvider).showTechnicalFeedback, isFalse);
+      expect(container.read(settingsProvider).showTechnicalFeedback, isFalse);
 
-    container.read(settingsProvider.notifier).setShowTechnicalFeedback(true);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+      container.read(settingsProvider.notifier).setShowTechnicalFeedback(true);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
-    expect(container.read(settingsProvider).showTechnicalFeedback, isTrue);
-  });
+      expect(container.read(settingsProvider).showTechnicalFeedback, isTrue);
+    },
+  );
 
   test('setThemeMode actually updates the provider state', () async {
     final container = ProviderContainer();
@@ -74,30 +77,40 @@ void main() {
     expect(container.read(settingsProvider).themeMode, AppThemeMode.dark);
   });
 
-  test('setRemindersEnabled and setReminderTime both persist and update state', () async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'setRemindersEnabled and setReminderTime both persist and update state',
+    () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    container.read(settingsProvider.notifier).setRemindersEnabled(true);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(container.read(settingsProvider).remindersEnabled, isTrue);
+      container.read(settingsProvider.notifier).setRemindersEnabled(true);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(container.read(settingsProvider).remindersEnabled, isTrue);
 
-    container.read(settingsProvider.notifier).setReminderTime(7, 45);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    final settings = container.read(settingsProvider);
-    expect(settings.reminderHour, 7);
-    expect(settings.reminderMinute, 45);
-  });
+      container.read(settingsProvider.notifier).setReminderTime(7, 45);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final settings = container.read(settingsProvider);
+      expect(settings.reminderHour, 7);
+      expect(settings.reminderMinute, 45);
+    },
+  );
 
-  test('each setter produces a new AppSettings instance, never the same reference', () async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'each setter produces a new AppSettings instance, never the same reference',
+    () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    final before = container.read(settingsProvider);
-    container.read(settingsProvider.notifier).setShowTechnicalFeedback(true);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    final after = container.read(settingsProvider);
+      final before = container.read(settingsProvider);
+      container.read(settingsProvider.notifier).setShowTechnicalFeedback(true);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final after = container.read(settingsProvider);
 
-    expect(identical(before, after), isFalse, reason: 'Riverpod only notifies watchers when the reference changes');
-  });
+      expect(
+        identical(before, after),
+        isFalse,
+        reason: 'Riverpod only notifies watchers when the reference changes',
+      );
+    },
+  );
 }

@@ -22,7 +22,8 @@ List<double> generateSineWave({
 }) {
   final samples = List<double>.filled(sampleCount, 0);
   for (var i = 0; i < sampleCount; i++) {
-    samples[i] = amplitude * math.sin(2 * math.pi * frequencyHz * i / sampleRateHz);
+    samples[i] =
+        amplitude * math.sin(2 * math.pi * frequencyHz * i / sampleRateHz);
   }
   return samples;
 }
@@ -38,7 +39,11 @@ List<double> generateHarmonicRichTone({
     var value = 0.0;
     for (var h = 0; h < harmonicAmplitudes.length; h++) {
       final harmonicNumber = h + 1;
-      value += harmonicAmplitudes[h] * math.sin(2 * math.pi * frequencyHz * harmonicNumber * i / sampleRateHz);
+      value +=
+          harmonicAmplitudes[h] *
+          math.sin(
+            2 * math.pi * frequencyHz * harmonicNumber * i / sampleRateHz,
+          );
     }
     samples[i] = value;
   }
@@ -56,16 +61,30 @@ List<double> generateHarmonicRichTone({
 
 /// Adds deterministic pseudo-random white noise at [amplitude] (relative
 /// to the -1..1 sample range) on top of an existing signal.
-List<double> addNoise(List<double> samples, {double amplitude = 0.05, int seed = 42}) {
+List<double> addNoise(
+  List<double> samples, {
+  double amplitude = 0.05,
+  int seed = 42,
+}) {
   final random = math.Random(seed);
-  return [for (final s in samples) s + amplitude * (random.nextDouble() * 2 - 1)];
+  return [
+    for (final s in samples) s + amplitude * (random.nextDouble() * 2 - 1),
+  ];
 }
 
-List<double> generateSilence(int sampleCount) => List<double>.filled(sampleCount, 0);
+List<double> generateSilence(int sampleCount) =>
+    List<double>.filled(sampleCount, 0);
 
-List<double> generateWhiteNoise({required int sampleCount, double amplitude = 0.1, int seed = 7}) {
+List<double> generateWhiteNoise({
+  required int sampleCount,
+  double amplitude = 0.1,
+  int seed = 7,
+}) {
   final random = math.Random(seed);
-  return [for (var i = 0; i < sampleCount; i++) amplitude * (random.nextDouble() * 2 - 1)];
+  return [
+    for (var i = 0; i < sampleCount; i++)
+      amplitude * (random.nextDouble() * 2 - 1),
+  ];
 }
 
 /// A frequency [cents] away from [referenceHz] — used to build test

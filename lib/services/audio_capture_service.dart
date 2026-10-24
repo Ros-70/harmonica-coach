@@ -34,7 +34,11 @@ class AudioCaptureService {
     if (!hasPermission) return null;
 
     final rawStream = await _recorder.startStream(
-      RecordConfig(encoder: AudioEncoder.pcm16bits, sampleRate: sampleRateHz, numChannels: 1),
+      RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: sampleRateHz,
+        numChannels: 1,
+      ),
     );
     _recordingStream = rawStream;
 

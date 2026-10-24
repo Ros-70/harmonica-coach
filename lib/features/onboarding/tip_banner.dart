@@ -29,12 +29,20 @@ class TipBanner extends ConsumerWidget {
             Icon(Icons.lightbulb_outline, color: colors.onSecondaryContainer),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(message, style: TextStyle(color: colors.onSecondaryContainer)),
+              child: Text(
+                message,
+                style: TextStyle(color: colors.onSecondaryContainer),
+              ),
             ),
             IconButton(
-              icon: Icon(Icons.close, color: colors.onSecondaryContainer, size: 18),
+              icon: Icon(
+                Icons.close,
+                color: colors.onSecondaryContainer,
+                size: 18,
+              ),
               tooltip: 'Dismiss',
-              onPressed: () => ref.read(dismissedTipsProvider.notifier).dismiss(nodeId),
+              onPressed: () =>
+                  ref.read(dismissedTipsProvider.notifier).dismiss(nodeId),
             ),
           ],
         ),

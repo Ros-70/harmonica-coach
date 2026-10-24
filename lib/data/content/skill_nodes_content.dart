@@ -216,4 +216,5 @@ const List<SkillNodeDef> skillNodes = [
   ),
 ];
 
-SkillNodeDef skillNodeById(String id) => skillNodes.firstWhere((n) => n.id == id);
+SkillNodeDef skillNodeById(String id) =>
+    skillNodes.firstWhere((n) => n.id == id);

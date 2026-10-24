@@ -54,8 +54,9 @@ void main() {
     });
 
     test('bendable holes match the build brief exactly', () {
-      bool bendable(int hole, Breath breath) =>
-          cKeyHarp.tones.firstWhere((t) => t.hole == hole && t.breath == breath).isBendable;
+      bool bendable(int hole, Breath breath) => cKeyHarp.tones
+          .firstWhere((t) => t.hole == hole && t.breath == breath)
+          .isBendable;
 
       expect(bendable(1, Breath.draw), isTrue);
       expect(bendable(2, Breath.draw), isTrue);

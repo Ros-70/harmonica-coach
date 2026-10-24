@@ -32,7 +32,8 @@ class TimelineScreen extends ConsumerWidget {
                 title: node.title,
                 status: progressById[node.id]?.status ?? SkillNodeStatus.locked,
                 isLast: node.order == ordered.length,
-                onTap: () => _showStopDetail(context, node, progressById[node.id]),
+                onTap: () =>
+                    _showStopDetail(context, node, progressById[node.id]),
               ),
           ],
         ),
@@ -40,7 +41,11 @@ class TimelineScreen extends ConsumerWidget {
     );
   }
 
-  void _showStopDetail(BuildContext context, SkillNodeDef node, SkillNodeProgress? progress) {
+  void _showStopDetail(
+    BuildContext context,
+    SkillNodeDef node,
+    SkillNodeProgress? progress,
+  ) {
     final dateFormat = DateFormat.yMMMd();
     final started = progress?.dateStarted;
     final completed = progress?.dateCompleted;
@@ -49,18 +54,37 @@ class TimelineScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(node.title, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 12),
-            _row('Date started', started != null ? dateFormat.format(started) : 'Not started yet'),
-            _row('Date completed', completed != null ? dateFormat.format(completed) : 'Not completed yet'),
-            _row('Time taken', timeTaken != null ? _formatDuration(timeTaken) : '—'),
-          ],
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                node.title,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 12),
+              _row(
+                'Date started',
+                started != null
+                    ? dateFormat.format(started)
+                    : 'Not started yet',
+              ),
+              _row(
+                'Date completed',
+                completed != null
+                    ? dateFormat.format(completed)
+                    : 'Not completed yet',
+              ),
+              _row(
+                'Time taken',
+                timeTaken != null ? _formatDuration(timeTaken) : '—',
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -68,7 +92,12 @@ class TimelineScreen extends ConsumerWidget {
 
   Widget _row(String label, String value) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(children: [Expanded(child: Text(label)), Text(value, style: const TextStyle(fontWeight: FontWeight.w600))]),
+    child: Row(
+      children: [
+        Expanded(child: Text(label)),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ],
+    ),
   );
 
   String _formatDuration(Duration d) {

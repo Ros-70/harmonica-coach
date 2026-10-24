@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data/content/skill_node_icons.dart';
+import '../care_guide/care_guide_screen.dart';
+import '../content/video_library_screen.dart';
 import '../glossary/glossary_screen.dart';
 import '../notes/notes_screen.dart';
 import '../practice/practice_mode_screen.dart';
@@ -43,11 +45,31 @@ class _HomeShellState extends State<HomeShell> {
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.account_tree_outlined), selectedIcon: Icon(Icons.account_tree), label: 'Skill tree'),
-          NavigationDestination(icon: Icon(Icons.timeline_outlined), selectedIcon: Icon(Icons.timeline), label: 'Timeline'),
-          NavigationDestination(icon: Icon(Icons.mic_outlined), selectedIcon: Icon(Icons.mic), label: 'Practice'),
-          NavigationDestination(icon: Icon(Icons.edit_note_outlined), selectedIcon: Icon(Icons.edit_note), label: 'Notes'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.account_tree_outlined),
+            selectedIcon: Icon(Icons.account_tree),
+            label: 'Skill tree',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.timeline_outlined),
+            selectedIcon: Icon(Icons.timeline),
+            label: 'Timeline',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.mic_outlined),
+            selectedIcon: Icon(Icons.mic),
+            label: 'Practice',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.edit_note_outlined),
+            selectedIcon: Icon(Icons.edit_note),
+            label: 'Notes',
+          ),
         ],
       ),
     );
@@ -69,14 +91,31 @@ class _HomeTab extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.menu_book_outlined),
             tooltip: 'Glossary',
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GlossaryScreen())),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const GlossaryScreen())),
+          ),
+          IconButton(
+            icon: const Icon(Icons.video_library_outlined),
+            tooltip: 'Video library',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const VideoLibraryScreen()),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.handyman_outlined),
+            tooltip: 'Harmonica care guide',
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const CareGuideScreen())),
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: 'Settings',
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
           ),
-          const SizedBox(width: 4),
         ],
       ),
       body: ListView(
@@ -98,7 +137,11 @@ class _HomeTab extends ConsumerWidget {
                 CircleAvatar(
                   radius: 26,
                   backgroundColor: colors.primary,
-                  child: Icon(Icons.graphic_eq, color: colors.onPrimary, size: 28),
+                  child: Icon(
+                    Icons.graphic_eq,
+                    color: colors.onPrimary,
+                    size: 28,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -106,7 +149,10 @@ class _HomeTab extends ConsumerWidget {
                     'This app teaches 10-hole diatonic harmonica step by step, '
                     'and — in Practice mode — actually listens to you play. '
                     "Everything stays on this phone; nothing is ever uploaded.",
-                    style: TextStyle(color: colors.onPrimaryContainer, height: 1.35),
+                    style: TextStyle(
+                      color: colors.onPrimaryContainer,
+                      height: 1.35,
+                    ),
                   ),
                 ),
               ],
@@ -120,14 +166,25 @@ class _HomeTab extends ConsumerWidget {
                 leading: CircleAvatar(
                   radius: 24,
                   backgroundColor: colors.secondaryContainer,
-                  child: Icon(skillNodeIcon(suggestion.nodeId), color: colors.onSecondaryContainer),
+                  child: Icon(
+                    skillNodeIcon(suggestion.nodeId),
+                    color: colors.onSecondaryContainer,
+                  ),
                 ),
-                title: const Text('What to practise next', style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(suggestion.message)),
+                title: const Text(
+                  'What to practise next',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(suggestion.message),
+                ),
                 isThreeLine: true,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => NodeDetailScreen(nodeId: suggestion.nodeId)),
+                  MaterialPageRoute(
+                    builder: (_) => NodeDetailScreen(nodeId: suggestion.nodeId),
+                  ),
                 ),
               ),
             ),

@@ -24,25 +24,40 @@ class SkillTreeScreen extends ConsumerWidget {
         separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
           final node = ordered[index];
-          final status = progressById[node.id]?.status ?? SkillNodeStatus.locked;
+          final status =
+              progressById[node.id]?.status ?? SkillNodeStatus.locked;
           final locked = status == SkillNodeStatus.locked;
           final colors = Theme.of(context).colorScheme;
           return Card(
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
               leading: CircleAvatar(
                 radius: 24,
-                backgroundColor: locked ? colors.surfaceContainerHighest : colors.primaryContainer,
+                backgroundColor: locked
+                    ? colors.surfaceContainerHighest
+                    : colors.primaryContainer,
                 child: Icon(
                   skillNodeIcon(node.id),
-                  color: locked ? colors.onSurfaceVariant : colors.onPrimaryContainer,
+                  color: locked
+                      ? colors.onSurfaceVariant
+                      : colors.onPrimaryContainer,
                 ),
               ),
-              title: Text(node.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('Step ${node.order} · ${locked ? 'Locked' : _subtitleFor(node)}'),
+              title: Text(
+                node.title,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                'Step ${node.order} · ${locked ? 'Locked' : _subtitleFor(node)}',
+              ),
               trailing: StatusChip(status: status),
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => NodeDetailScreen(nodeId: node.id)),
+                MaterialPageRoute(
+                  builder: (_) => NodeDetailScreen(nodeId: node.id),
+                ),
               ),
             ),
           );

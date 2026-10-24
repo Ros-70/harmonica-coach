@@ -5,7 +5,12 @@ import 'package:http/http.dart' as http;
 
 /// What comes back from fetching a video's public metadata.
 class FetchedVideoInfo {
-  const FetchedVideoInfo({required this.videoId, this.title, this.channelName, this.thumbnailUrl});
+  const FetchedVideoInfo({
+    required this.videoId,
+    this.title,
+    this.channelName,
+    this.thumbnailUrl,
+  });
 
   final String videoId;
   final String? title;
@@ -69,10 +74,15 @@ class IngestionService {
   /// should let filing continue without metadata rather than block on it.
   Future<FetchedVideoInfo?> fetchInfo(String videoId) async {
     final watchUrl = 'https://www.youtube.com/watch?v=$videoId';
-    final oEmbedUrl = Uri.https('www.youtube.com', '/oembed', {'url': watchUrl, 'format': 'json'});
+    final oEmbedUrl = Uri.https('www.youtube.com', '/oembed', {
+      'url': watchUrl,
+      'format': 'json',
+    });
 
     try {
-      final response = await http.get(oEmbedUrl).timeout(const Duration(seconds: 10));
+      final response = await http
+          .get(oEmbedUrl)
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode != 200) return null;
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       return FetchedVideoInfo(

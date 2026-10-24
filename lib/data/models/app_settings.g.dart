@@ -25,13 +25,15 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       reminderHour: fields[3] == null ? 19 : (fields[3] as num).toInt(),
       reminderMinute: fields[4] == null ? 0 : (fields[4] as num).toInt(),
       showTechnicalFeedback: fields[5] == null ? false : fields[5] as bool,
+      colorPaletteId: fields[6] == null ? 'brass' : fields[6] as String,
+      fontScale: fields[7] == null ? 1.0 : (fields[7] as num).toDouble(),
     );
   }
 
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.harpKey)
       ..writeByte(1)
@@ -43,7 +45,11 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       ..writeByte(4)
       ..write(obj.reminderMinute)
       ..writeByte(5)
-      ..write(obj.showTechnicalFeedback);
+      ..write(obj.showTechnicalFeedback)
+      ..writeByte(6)
+      ..write(obj.colorPaletteId)
+      ..writeByte(7)
+      ..write(obj.fontScale);
   }
 
   @override

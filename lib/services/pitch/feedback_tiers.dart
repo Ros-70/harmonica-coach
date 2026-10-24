@@ -13,7 +13,9 @@ String plainLanguageFeedback(double cents) {
   if (magnitude <= 10) return 'Right in the pocket!';
 
   if (magnitude <= 30) {
-    return isFlat ? 'A little low — relax your mouth slightly.' : 'A little high — ease off slightly.';
+    return isFlat
+        ? 'A little low — relax your mouth slightly.'
+        : 'A little high — ease off slightly.';
   }
 
   if (magnitude <= 60) {

@@ -28,7 +28,9 @@ class NotificationService {
       tz.setLocalLocation(tz.getLocation('UTC'));
     }
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    await _plugin.initialize(settings: const InitializationSettings(android: androidInit));
+    await _plugin.initialize(
+      settings: const InitializationSettings(android: androidInit),
+    );
     _initialised = true;
   }
 
@@ -37,12 +39,18 @@ class NotificationService {
   /// permission prompt has an obvious reason attached to it.
   Future<bool> requestPermission() async {
     await _ensureInitialised();
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     final granted = await androidPlugin?.requestNotificationsPermission();
     return granted ?? true;
   }
 
-  Future<void> scheduleDailyReminder({required int hour, required int minute}) async {
+  Future<void> scheduleDailyReminder({
+    required int hour,
+    required int minute,
+  }) async {
     await _ensureInitialised();
     await _plugin.zonedSchedule(
       id: _reminderNotificationId,
@@ -53,7 +61,8 @@ class NotificationService {
         android: AndroidNotificationDetails(
           'daily_practice_reminder',
           'Daily practice reminder',
-          channelDescription: 'A daily reminder to open Harmonica Coach and practise.',
+          channelDescription:
+              'A daily reminder to open Harmonica Coach and practise.',
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
         ),
@@ -70,7 +79,14 @@ class NotificationService {
 
   tz.TZDateTime _nextInstanceOf(int hour, int minute) {
     final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+    var scheduled = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
+    );
     if (scheduled.isBefore(now)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }

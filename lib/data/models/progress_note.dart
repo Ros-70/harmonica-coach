@@ -31,4 +31,16 @@ class ProgressNote extends HiveObject {
   /// Self-rating for the session, 1 (rough) to 5 (nailed it).
   @HiveField(4)
   int rating;
+
+  /// A fresh copy with the given fields replaced — see
+  /// `AppSettings.copyWith` for why this matters for Riverpod state.
+  ProgressNote copyWith({String? text, int? rating}) {
+    return ProgressNote(
+      id: id,
+      nodeId: nodeId,
+      timestamp: timestamp,
+      text: text ?? this.text,
+      rating: rating ?? this.rating,
+    );
+  }
 }

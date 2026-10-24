@@ -22,25 +22,30 @@ enum ContentLevel {
 class ContentItem extends HiveObject {
   ContentItem({
     required this.id,
-    required this.videoId,
     required this.nodeId,
     required this.level,
     required this.harpKey,
     required this.addedAt,
+    this.videoId,
+    this.externalUrl,
     this.title,
     this.channelName,
     this.thumbnailUrl,
     this.checklistAnswers = const {},
-  });
+    this.note = '',
+  }) : assert(
+         (videoId != null) ^ (externalUrl != null),
+         'exactly one of videoId (a YouTube video) or externalUrl (any other link) must be set',
+       );
 
   @HiveField(0)
   String id;
 
   /// The bare YouTube video id (e.g. "dQw4w9WgXcQ"), not a full URL —
   /// playback and the "open in YouTube app" fallback both build their own
-  /// URL from this when needed.
+  /// URL from this when needed. Null for a non-YouTube [externalUrl] item.
   @HiveField(1)
-  String videoId;
+  String? videoId;
 
   @HiveField(2)
   String nodeId;
@@ -74,4 +79,39 @@ class ContentItem extends HiveObject {
   /// `vetting_checklist.dart`). Advisory only — never blocks saving.
   @HiveField(9)
   Map<String, bool> checklistAnswers;
+
+  /// A short freeform note the user wrote about this video (e.g. "watch
+  /// this one again before bending practice"). Shown in italics below
+  /// the video wherever it's listed. Empty string, not null, when unset.
+  @HiveField(10)
+  String note;
+
+  /// A link to a video from anywhere other than YouTube (no oEmbed-style
+  /// metadata fetch is attempted for these — the user types the title
+  /// themselves). Playback opens this link in the browser/app that
+  /// handles it; nothing is embedded or re-hosted. Exactly one of this
+  /// and [videoId] is set.
+  @HiveField(11)
+  String? externalUrl;
+
+  bool get isExternalLink => externalUrl != null;
+
+  /// A fresh copy with the given fields replaced — see
+  /// `AppSettings.copyWith` for why this matters for Riverpod state.
+  ContentItem copyWith({String? note, ContentLevel? level}) {
+    return ContentItem(
+      id: id,
+      nodeId: nodeId,
+      level: level ?? this.level,
+      harpKey: harpKey,
+      addedAt: addedAt,
+      videoId: videoId,
+      externalUrl: externalUrl,
+      title: title,
+      channelName: channelName,
+      thumbnailUrl: thumbnailUrl,
+      checklistAnswers: checklistAnswers,
+      note: note ?? this.note,
+    );
+  }
 }

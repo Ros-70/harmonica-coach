@@ -5,7 +5,10 @@ import 'dart:math' as math;
 /// higher = noisier). Null (not this class) means "no pitch detected" —
 /// see [YinPitchDetector.detectPitch].
 class PitchDetectionResult {
-  const PitchDetectionResult({required this.frequencyHz, required this.aperiodicity});
+  const PitchDetectionResult({
+    required this.frequencyHz,
+    required this.aperiodicity,
+  });
 
   final double frequencyHz;
 
@@ -70,7 +73,10 @@ class YinPitchDetector {
   PitchDetectionResult? detectPitch(List<double> samples, double sampleRateHz) {
     if (_rootMeanSquare(samples) < silenceRmsThreshold) return null;
 
-    final tauMin = (sampleRateHz / maxFrequencyHz).floor().clamp(1, samples.length - 1);
+    final tauMin = (sampleRateHz / maxFrequencyHz).floor().clamp(
+      1,
+      samples.length - 1,
+    );
     final tauMax = (sampleRateHz / minFrequencyHz).ceil();
     // Need enough samples for the difference function to compare a
     // window of length tauMax against itself shifted by tauMax.
@@ -87,7 +93,10 @@ class YinPitchDetector {
     if (refinedTau <= 0) return null;
 
     final frequency = sampleRateHz / refinedTau;
-    return PitchDetectionResult(frequencyHz: frequency, aperiodicity: cmnd[chosen]);
+    return PitchDetectionResult(
+      frequencyHz: frequency,
+      aperiodicity: cmnd[chosen],
+    );
   }
 
   double _rootMeanSquare(List<double> samples) {
@@ -101,7 +110,11 @@ class YinPitchDetector {
 
   /// d(tau) = sum_{j=0}^{usableLength-1} (x[j] - x[j+tau])^2, for
   /// tau = 0..tauMax.
-  List<double> _differenceFunction(List<double> samples, int tauMax, int usableLength) {
+  List<double> _differenceFunction(
+    List<double> samples,
+    int tauMax,
+    int usableLength,
+  ) {
     final d = List<double>.filled(tauMax + 1, 0);
     for (var tau = 0; tau <= tauMax; tau++) {
       var sum = 0.0;

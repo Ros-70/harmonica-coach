@@ -24,10 +24,17 @@ class TimelineStop extends StatelessWidget {
     final (fillColor, icon) = switch (status) {
       SkillNodeStatus.completed => (colors.primary, Icons.check),
       SkillNodeStatus.inProgress => (colors.tertiary, Icons.autorenew),
-      SkillNodeStatus.available => (colors.surfaceContainerHighest, Icons.circle_outlined),
-      SkillNodeStatus.locked => (colors.surfaceContainerHighest, Icons.lock_outline),
+      SkillNodeStatus.available => (
+        colors.surfaceContainerHighest,
+        Icons.circle_outlined,
+      ),
+      SkillNodeStatus.locked => (
+        colors.surfaceContainerHighest,
+        Icons.lock_outline,
+      ),
     };
-    final onFillColor = status == SkillNodeStatus.available || status == SkillNodeStatus.locked
+    final onFillColor =
+        status == SkillNodeStatus.available || status == SkillNodeStatus.locked
         ? colors.onSurfaceVariant
         : colors.onPrimary;
 
@@ -40,7 +47,11 @@ class TimelineStop extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: _connectorLine(order == 1)),
-                CircleAvatar(radius: 22, backgroundColor: fillColor, child: Icon(icon, color: onFillColor)),
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: fillColor,
+                  child: Icon(icon, color: onFillColor),
+                ),
                 Expanded(child: _connectorLine(isLast)),
               ],
             ),
@@ -59,6 +70,8 @@ class TimelineStop extends StatelessWidget {
   }
 
   Widget _connectorLine(bool hidden) {
-    return hidden ? const SizedBox(height: 2) : Container(height: 2, color: Colors.grey.withValues(alpha: 0.4));
+    return hidden
+        ? const SizedBox(height: 2)
+        : Container(height: 2, color: Colors.grey.withValues(alpha: 0.4));
   }
 }

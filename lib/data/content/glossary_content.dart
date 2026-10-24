@@ -1,6 +1,10 @@
 /// One glossary entry: a term and its plain-language definition.
 class GlossaryEntry {
-  const GlossaryEntry({required this.key, required this.term, required this.definition});
+  const GlossaryEntry({
+    required this.key,
+    required this.term,
+    required this.definition,
+  });
 
   /// Stable lookup id, lowercase, used by lesson markup (see
   /// `lesson_text.dart`) to link to this entry. Not shown to the user.

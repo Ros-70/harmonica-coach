@@ -17,11 +17,15 @@ const _uuid = Uuid();
 /// directly, so there is exactly one place that knows the box names and
 /// default values.
 class ProgressRepository {
-  Box<SkillNodeProgress> get _progressBox => Hive.box<SkillNodeProgress>(HiveBoxes.skillNodeProgress);
-  Box<ProgressNote> get _notesBox => Hive.box<ProgressNote>(HiveBoxes.progressNotes);
-  Box<AppSettings> get _settingsBox => Hive.box<AppSettings>(HiveBoxes.appSettings);
+  Box<SkillNodeProgress> get _progressBox =>
+      Hive.box<SkillNodeProgress>(HiveBoxes.skillNodeProgress);
+  Box<ProgressNote> get _notesBox =>
+      Hive.box<ProgressNote>(HiveBoxes.progressNotes);
+  Box<AppSettings> get _settingsBox =>
+      Hive.box<AppSettings>(HiveBoxes.appSettings);
   Box<bool> get _dismissedTipsBox => Hive.box<bool>(HiveBoxes.dismissedTips);
-  Box<ContentItem> get _contentItemsBox => Hive.box<ContentItem>(HiveBoxes.contentItems);
+  Box<ContentItem> get _contentItemsBox =>
+      Hive.box<ContentItem>(HiveBoxes.contentItems);
 
   // --- Settings ---------------------------------------------------------
 
@@ -33,7 +37,8 @@ class ProgressRepository {
     return fresh;
   }
 
-  Future<void> saveSettings(AppSettings settings) => _settingsBox.put(appSettingsKey, settings);
+  Future<void> saveSettings(AppSettings settings) =>
+      _settingsBox.put(appSettingsKey, settings);
 
   // --- Skill node progress ----------------------------------------------
 
@@ -46,7 +51,9 @@ class ProgressRepository {
     final def = skillNodeById(nodeId);
     final fresh = SkillNodeProgress(
       nodeId: nodeId,
-      status: def.prerequisiteId == null ? SkillNodeStatus.available : SkillNodeStatus.locked,
+      status: def.prerequisiteId == null
+          ? SkillNodeStatus.available
+          : SkillNodeStatus.locked,
     );
     _progressBox.put(nodeId, fresh);
     return fresh;
@@ -56,7 +63,8 @@ class ProgressRepository {
     return skillNodes.map((n) => getNodeProgress(n.id)).toList();
   }
 
-  Future<void> saveNodeProgress(SkillNodeProgress progress) => _progressBox.put(progress.nodeId, progress);
+  Future<void> saveNodeProgress(SkillNodeProgress progress) =>
+      _progressBox.put(progress.nodeId, progress);
 
   // --- Notes --------------------------------------------------------------
 
@@ -72,10 +80,24 @@ class ProgressRepository {
     return notes;
   }
 
-  Future<void> addNote({required String nodeId, required String text, required int rating}) async {
-    final note = ProgressNote(id: _uuid.v4(), nodeId: nodeId, timestamp: DateTime.now(), text: text, rating: rating);
+  Future<void> addNote({
+    required String nodeId,
+    required String text,
+    required int rating,
+  }) async {
+    final note = ProgressNote(
+      id: _uuid.v4(),
+      nodeId: nodeId,
+      timestamp: DateTime.now(),
+      text: text,
+      rating: rating,
+    );
     await _notesBox.put(note.id, note);
   }
+
+  Future<void> updateNote(ProgressNote note) => _notesBox.put(note.id, note);
+
+  Future<void> deleteNote(String id) => _notesBox.delete(id);
 
   // --- Onboarding tips ------------------------------------------------
 
@@ -86,12 +108,27 @@ class ProgressRepository {
   // --- Content library (v0.2) -------------------------------------------
 
   List<ContentItem> getContentForNode(String nodeId) {
-    final items = _contentItemsBox.values.where((c) => c.nodeId == nodeId).toList();
+    final items = _contentItemsBox.values
+        .where((c) => c.nodeId == nodeId)
+        .toList();
     items.sort((a, b) => b.addedAt.compareTo(a.addedAt));
     return items;
   }
 
-  Future<void> addContentItem(ContentItem item) => _contentItemsBox.put(item.id, item);
+  Future<void> addContentItem(ContentItem item) =>
+      _contentItemsBox.put(item.id, item);
+
+  /// Same operation as [addContentItem] (`put` replaces by key either
+  /// way) — named separately so call sites read as "editing" rather than
+  /// "adding a new one".
+  Future<void> updateContentItem(ContentItem item) =>
+      _contentItemsBox.put(item.id, item);
 
   Future<void> deleteContentItem(String id) => _contentItemsBox.delete(id);
+
+  List<ContentItem> getAllContentItems() {
+    final items = _contentItemsBox.values.toList();
+    items.sort((a, b) => b.addedAt.compareTo(a.addedAt));
+    return items;
+  }
 }

@@ -60,3 +60,29 @@ All notable changes to Harmonica Coach, in plain language.
   without a real microphone.
 - See `releases/RELEASE_NOTES.md` for the full "how to check this on
   your phone" list.
+
+## v0.3.1 (owner feedback round) — same release APK
+- **Fixed:** the app crashed immediately on launch on a real device (a
+  package-name mismatch from the earlier project setup).
+- **Fixed:** Settings toggles had no visible effect (a Riverpod state
+  bug — see `BUILD_LOG.md`).
+- **Fixed:** content near the bottom of the screen, and bottom sheets,
+  could be hidden behind Android's edge-to-edge navigation bar.
+- Settings: a color palette picker (a warm "Brass" plus five pastel
+  options) and a text-size slider.
+- Notes can now be edited and deleted, not just added — on a node's
+  page and on the all-notes screen.
+- Videos can have a short personal note, shown in italics wherever
+  they're listed; videos can also now be filed from non-YouTube links
+  (no automatic title fetch for those — you type one yourself — and
+  playback opens the link externally instead of embedding).
+- A new Video library screen (Home app bar) lists every filed video
+  across all nodes in one place, with edit/delete, mirroring the Notes
+  screen.
+- Practice mode redesigned: instead of continuously overwriting text
+  (which read as flickering), it now listens for a short, counted-down
+  window with a live dial showing how close you are, then gives one
+  stable plain-language verdict that stays on screen until you try
+  again.
+- A new Harmonica care guide (construction, holding, cleaning,
+  storage, common issues) — Home app bar and Settings.

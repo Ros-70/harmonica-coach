@@ -18,24 +18,26 @@ class ContentItemAdapter extends TypeAdapter<ContentItem> {
     };
     return ContentItem(
       id: fields[0] as String,
-      videoId: fields[1] as String,
       nodeId: fields[2] as String,
       level: fields[3] as ContentLevel,
       harpKey: fields[4] as String,
       addedAt: fields[5] as DateTime,
+      videoId: fields[1] as String?,
+      externalUrl: fields[11] as String?,
       title: fields[6] as String?,
       channelName: fields[7] as String?,
       thumbnailUrl: fields[8] as String?,
       checklistAnswers: fields[9] == null
           ? const {}
           : (fields[9] as Map).cast<String, bool>(),
+      note: fields[10] == null ? '' : fields[10] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, ContentItem obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(12)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -55,7 +57,11 @@ class ContentItemAdapter extends TypeAdapter<ContentItem> {
       ..writeByte(8)
       ..write(obj.thumbnailUrl)
       ..writeByte(9)
-      ..write(obj.checklistAnswers);
+      ..write(obj.checklistAnswers)
+      ..writeByte(10)
+      ..write(obj.note)
+      ..writeByte(11)
+      ..write(obj.externalUrl);
   }
 
   @override

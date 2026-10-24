@@ -16,9 +16,15 @@ import '../services/scheduling_service.dart';
 /// Single shared instances. Both are cheap, stateless wrappers around
 /// Hive/the notifications plugin, so a plain [Provider] (no state of its
 /// own) is enough — the state lives in Hive and in the notifiers below.
-final progressRepositoryProvider = Provider<ProgressRepository>((ref) => ProgressRepository());
-final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService());
-final ingestionServiceProvider = Provider<IngestionService>((ref) => IngestionService());
+final progressRepositoryProvider = Provider<ProgressRepository>(
+  (ref) => ProgressRepository(),
+);
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => NotificationService(),
+);
+final ingestionServiceProvider = Provider<IngestionService>(
+  (ref) => IngestionService(),
+);
 
 /// One shared [AudioCaptureService]/microphone per app lifetime, so
 /// practice mode isn't opening and closing the recorder on every
@@ -29,7 +35,9 @@ final audioCaptureServiceProvider = Provider<AudioCaptureService>((ref) {
   return service;
 });
 
-final practiceEngineProvider = Provider<PracticeEngine>((ref) => const PracticeEngine(harpConfig: cKeyHarp));
+final practiceEngineProvider = Provider<PracticeEngine>(
+  (ref) => const PracticeEngine(harpConfig: cKeyHarp),
+);
 
 /// Progress for every skill-tree node, keyed by node id. This is the one
 /// provider that owns lock/unlock logic: completing a node unlocks
@@ -93,9 +101,10 @@ class SkillTreeNotifier extends Notifier<Map<String, SkillNodeProgress>> {
   }
 }
 
-final skillTreeProvider = NotifierProvider<SkillTreeNotifier, Map<String, SkillNodeProgress>>(
-  SkillTreeNotifier.new,
-);
+final skillTreeProvider =
+    NotifierProvider<SkillTreeNotifier, Map<String, SkillNodeProgress>>(
+      SkillTreeNotifier.new,
+    );
 
 /// Derived: the current "what to practise next" suggestion.
 final practiceSuggestionProvider = Provider<PracticeSuggestion?>((ref) {
@@ -106,20 +115,46 @@ final practiceSuggestionProvider = Provider<PracticeSuggestion?>((ref) {
 /// All progress notes, newest first.
 class NotesNotifier extends Notifier<List<ProgressNote>> {
   @override
-  List<ProgressNote> build() => ref.read(progressRepositoryProvider).getAllNotes();
+  List<ProgressNote> build() =>
+      ref.read(progressRepositoryProvider).getAllNotes();
 
-  Future<void> addNote({required String nodeId, required String text, required int rating}) async {
+  Future<void> addNote({
+    required String nodeId,
+    required String text,
+    required int rating,
+  }) async {
     final repo = ref.read(progressRepositoryProvider);
     await repo.addNote(nodeId: nodeId, text: text, rating: rating);
     state = repo.getAllNotes();
     ref.read(skillTreeProvider.notifier).markPracticed(nodeId);
   }
+
+  Future<void> editNote(
+    ProgressNote note, {
+    required String text,
+    required int rating,
+  }) async {
+    final repo = ref.read(progressRepositoryProvider);
+    await repo.updateNote(note.copyWith(text: text, rating: rating));
+    state = repo.getAllNotes();
+  }
+
+  Future<void> deleteNote(ProgressNote note) async {
+    final repo = ref.read(progressRepositoryProvider);
+    await repo.deleteNote(note.id);
+    state = repo.getAllNotes();
+  }
 }
 
-final notesProvider = NotifierProvider<NotesNotifier, List<ProgressNote>>(NotesNotifier.new);
+final notesProvider = NotifierProvider<NotesNotifier, List<ProgressNote>>(
+  NotesNotifier.new,
+);
 
 /// Notes for one node, derived from [notesProvider].
-final notesForNodeProvider = Provider.family<List<ProgressNote>, String>((ref, nodeId) {
+final notesForNodeProvider = Provider.family<List<ProgressNote>, String>((
+  ref,
+  nodeId,
+) {
   return ref.watch(notesProvider).where((n) => n.nodeId == nodeId).toList();
 });
 
@@ -137,21 +172,32 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state = updated;
   }
 
-  void setThemeMode(AppThemeMode mode) => _applyAndSave(state.copyWith(themeMode: mode));
+  void setThemeMode(AppThemeMode mode) =>
+      _applyAndSave(state.copyWith(themeMode: mode));
 
-  void setShowTechnicalFeedback(bool value) => _applyAndSave(state.copyWith(showTechnicalFeedback: value));
+  void setShowTechnicalFeedback(bool value) =>
+      _applyAndSave(state.copyWith(showTechnicalFeedback: value));
 
   /// Turns the daily reminder on/off. Requesting the OS permission and
   /// scheduling/cancelling the actual notification is the caller's job
   /// (it needs `BuildContext`-free async work the UI triggers), so this
   /// only updates the stored preference.
-  void setRemindersEnabled(bool value) => _applyAndSave(state.copyWith(remindersEnabled: value));
+  void setRemindersEnabled(bool value) =>
+      _applyAndSave(state.copyWith(remindersEnabled: value));
 
   void setReminderTime(int hour, int minute) =>
       _applyAndSave(state.copyWith(reminderHour: hour, reminderMinute: minute));
+
+  void setColorPalette(String paletteId) =>
+      _applyAndSave(state.copyWith(colorPaletteId: paletteId));
+
+  void setFontScale(double scale) =>
+      _applyAndSave(state.copyWith(fontScale: scale));
 }
 
-final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
+final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
+  SettingsNotifier.new,
+);
 
 /// Node ids whose first-landing tip banner has been dismissed.
 class DismissedTipsNotifier extends Notifier<Set<String>> {
@@ -167,7 +213,10 @@ class DismissedTipsNotifier extends Notifier<Set<String>> {
   }
 }
 
-final dismissedTipsProvider = NotifierProvider<DismissedTipsNotifier, Set<String>>(DismissedTipsNotifier.new);
+final dismissedTipsProvider =
+    NotifierProvider<DismissedTipsNotifier, Set<String>>(
+      DismissedTipsNotifier.new,
+    );
 
 /// All filed content items, keyed by node id, so each node's list updates
 /// independently without re-reading the whole box on every change.
@@ -180,19 +229,58 @@ class ContentLibraryNotifier extends Notifier<Map<String, List<ContentItem>>> {
 
   Future<void> addItem(ContentItem item) async {
     await ref.read(progressRepositoryProvider).addContentItem(item);
-    state = {...state, item.nodeId: ref.read(progressRepositoryProvider).getContentForNode(item.nodeId)};
+    state = {
+      ...state,
+      item.nodeId: ref
+          .read(progressRepositoryProvider)
+          .getContentForNode(item.nodeId),
+    };
   }
 
   Future<void> deleteItem(ContentItem item) async {
     await ref.read(progressRepositoryProvider).deleteContentItem(item.id);
-    state = {...state, item.nodeId: ref.read(progressRepositoryProvider).getContentForNode(item.nodeId)};
+    state = {
+      ...state,
+      item.nodeId: ref
+          .read(progressRepositoryProvider)
+          .getContentForNode(item.nodeId),
+    };
+  }
+
+  /// Updates an item's note and/or level in place (same video, same node).
+  Future<void> editItem(
+    ContentItem item, {
+    String? note,
+    ContentLevel? level,
+  }) async {
+    final updated = item.copyWith(note: note, level: level);
+    await ref.read(progressRepositoryProvider).updateContentItem(updated);
+    state = {
+      ...state,
+      updated.nodeId: ref
+          .read(progressRepositoryProvider)
+          .getContentForNode(updated.nodeId),
+    };
   }
 }
 
-final contentLibraryProvider = NotifierProvider<ContentLibraryNotifier, Map<String, List<ContentItem>>>(
-  ContentLibraryNotifier.new,
-);
+final contentLibraryProvider =
+    NotifierProvider<ContentLibraryNotifier, Map<String, List<ContentItem>>>(
+      ContentLibraryNotifier.new,
+    );
 
-final contentForNodeProvider = Provider.family<List<ContentItem>, String>((ref, nodeId) {
+final contentForNodeProvider = Provider.family<List<ContentItem>, String>((
+  ref,
+  nodeId,
+) {
   return ref.watch(contentLibraryProvider)[nodeId] ?? const [];
+});
+
+/// Every filed video, across every node, newest first — for the single
+/// "video library" view (alongside the per-node lists on each topic).
+final allContentItemsProvider = Provider<List<ContentItem>>((ref) {
+  final byNode = ref.watch(contentLibraryProvider);
+  final all = byNode.values.expand((items) => items).toList();
+  all.sort((a, b) => b.addedAt.compareTo(a.addedAt));
+  return all;
 });

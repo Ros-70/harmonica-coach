@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 
-/// A warm, harmonica-inspired palette (a cover-plate brass/brown) plus
-/// consistent shapes, spacing and component styling across the whole
+/// Consistent shapes, spacing and component styling across the whole
 /// app — so every screen reads as one app rather than a stack of
-/// default Material widgets.
-const _seedColor = Color(0xFF8A5A3B);
-
+/// default Material widgets. The seed color itself is chosen by the
+/// user in Settings (see `color_palettes.dart`); this file only
+/// controls everything *derived* from that one color.
 const _cardRadius = 16.0;
 const _buttonRadius = 12.0;
 
-ThemeData buildLightTheme() => _buildTheme(Brightness.light);
-ThemeData buildDarkTheme() => _buildTheme(Brightness.dark);
+ThemeData buildLightTheme(Color seedColor) =>
+    _buildTheme(seedColor, Brightness.light);
+ThemeData buildDarkTheme(Color seedColor) =>
+    _buildTheme(seedColor, Brightness.dark);
 
-ThemeData _buildTheme(Brightness brightness) {
-  final colorScheme = ColorScheme.fromSeed(seedColor: _seedColor, brightness: brightness);
+ThemeData _buildTheme(Color seedColor, Brightness brightness) {
+  final colorScheme = ColorScheme.fromSeed(
+    seedColor: seedColor,
+    brightness: brightness,
+  );
 
   return ThemeData(
     useMaterial3: true,
@@ -38,12 +42,17 @@ ThemeData _buildTheme(Brightness brightness) {
       elevation: 0,
       color: colorScheme.surfaceContainerHigh,
       margin: const EdgeInsets.symmetric(vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_cardRadius)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_cardRadius),
+      ),
     ),
 
     chipTheme: ChipThemeData(
       backgroundColor: colorScheme.surfaceContainerHighest,
-      labelStyle: TextStyle(color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600),
+      labelStyle: TextStyle(
+        color: colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w600,
+      ),
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
     ),
@@ -51,7 +60,9 @@ ThemeData _buildTheme(Brightness brightness) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonRadius)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_buttonRadius),
+        ),
         textStyle: const TextStyle(fontWeight: FontWeight.w600),
       ),
     ),
@@ -59,19 +70,28 @@ ThemeData _buildTheme(Brightness brightness) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonRadius)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_buttonRadius),
+        ),
         side: BorderSide(color: colorScheme.outlineVariant),
       ),
     ),
 
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonRadius))),
+      style: TextButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_buttonRadius),
+        ),
+      ),
     ),
 
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(_buttonRadius), borderSide: BorderSide.none),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(_buttonRadius),
+        borderSide: BorderSide.none,
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
 
@@ -86,24 +106,37 @@ ThemeData _buildTheme(Brightness brightness) {
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontSize: 12,
-          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-          color: states.contains(WidgetState.selected) ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          color: states.contains(WidgetState.selected)
+              ? colorScheme.onSurface
+              : colorScheme.onSurfaceVariant,
         ),
       ),
     ),
 
-    dividerTheme: DividerThemeData(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+    dividerTheme: DividerThemeData(
+      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+    ),
 
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_buttonRadius)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_buttonRadius),
+      ),
     ),
 
     bottomSheetTheme: BottomSheetThemeData(
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       backgroundColor: colorScheme.surfaceContainerLow,
     ),
 
-    sliderTheme: SliderThemeData(activeTrackColor: colorScheme.primary, thumbColor: colorScheme.primary),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: colorScheme.primary,
+      thumbColor: colorScheme.primary,
+    ),
   );
 }

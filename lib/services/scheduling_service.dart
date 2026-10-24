@@ -12,7 +12,11 @@ import '../data/models/skill_node_progress.dart';
 /// scheduling will replace this with a rule that also weighs individual
 /// note scores — this function is the single place that will change.
 class PracticeSuggestion {
-  const PracticeSuggestion({required this.nodeId, required this.title, required this.message});
+  const PracticeSuggestion({
+    required this.nodeId,
+    required this.title,
+    required this.message,
+  });
 
   final String nodeId;
   final String title;
@@ -27,7 +31,9 @@ PracticeSuggestion? suggestNextPractice(List<SkillNodeProgress> allProgress) {
     final progress = byId[node.id];
     final status = progress?.status ?? SkillNodeStatus.locked;
     if (status == SkillNodeStatus.completed) continue;
-    if (status == SkillNodeStatus.locked) break; // nothing after this is reachable yet
+    if (status == SkillNodeStatus.locked) {
+      break; // nothing after this is reachable yet
+    }
     return PracticeSuggestion(
       nodeId: node.id,
       title: node.title,

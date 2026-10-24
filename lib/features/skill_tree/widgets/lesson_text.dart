@@ -36,7 +36,8 @@ class LessonText extends StatelessWidget {
         TextSpan(
           text: display,
           style: linkStyle,
-          recognizer: TapGestureRecognizer()..onTap = () => showGlossaryEntry(context, key),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () => showGlossaryEntry(context, key),
         ),
       );
       lastEnd = match.end;

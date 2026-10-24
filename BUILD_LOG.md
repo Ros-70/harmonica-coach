@@ -37,10 +37,10 @@ can pick up cleanly when it does.
 
 ## Checks (all passing)
 - `flutter analyze` — no issues.
-- `flutter test` — all tests pass: 306 pure-Dart tests (harp
+- `flutter test` — all tests pass: 310 pure-Dart tests (harp
   frequency/cents math, scheduling rule, YouTube link parsing, and —
   the big one — 280+ synthetic-signal pitch-detection tests covering
-  all 20 notes × required cents offsets × with/without noise) + 5
+  all 20 notes × required cents offsets × with/without noise) + 4
   widget tests.
   - **Known container quirk, not an app bug:** the headless
     `flutter_tester` engine reliably finishes every widget test but
@@ -87,6 +87,111 @@ the next two sections): the widget-test shutdown hang is a container
 quirk, not a code bug; and Hive box writes hang forever if awaited
 inside a `testWidgets` body in this environment (also not an app bug —
 see below).
+
+## Fixed after owner feedback round 3 (nine items, one combined update)
+The owner sent nine items after trying v0.3.1 for real: (1) asked whether
+Settings' 4 categories were intentional, plus wanted a color palette and
+a font-size control; (2) content and bottom sheets hidden behind the
+Android edge-to-edge navigation bar, especially inside "What to practise
+next"; (3) wanted a short note per saved video, shown in italics, and
+asked whether non-YouTube sources could be supported; (4) wanted all
+saved videos visible from one screen, like Notes, with edit/delete; (5)
+saved notes couldn't be edited or deleted; (6) "Show technical reading
+(cents)" in Settings seemed to do nothing; (7) Practice mode's feedback
+flickered and didn't stay on screen — suggested a timed listen with a
+visible countdown, one combined verdict, and a real-time dial, with
+explicit latitude for a different implementation; (8) asked for a
+harmonica care guide; (9) asked for `CONTENT_CHECKLIST_DRAFT.md`'s
+content verbatim (delivered directly in chat, not a code change).
+
+**(1) Settings design confirmed, palette + font size added.** The 4
+categories (harp key, appearance, reminders, show technical reading)
+were the intended v0.1–v0.3 design, not a bug — confirmed to the owner.
+Added a 6-swatch pastel-ish palette picker (`lib/app/color_palettes.dart`,
+a warm "Brass" default plus Lavender/Sky/Mint/Peach/Blush) feeding
+`ColorScheme.fromSeed` in `lib/app/theme.dart`, and a font-size slider
+(0.85x–1.3x) applied via a `TextScaler.linear` override in
+`MaterialApp.builder` (`lib/app/app.dart`). Both save to `AppSettings`
+(`colorPaletteId`, `fontScale`) the same `copyWith`-based way as every
+other setting, per the standing CLAUDE.md rule.
+
+**(2) Bottom content/sheets hidden behind the nav bar.** Root cause:
+Android's edge-to-edge display (enforced on newer API levels) means the
+system navigation bar overlaps app content unless a screen explicitly
+reserves space for it. The bottom navigation shell already handled its
+own inset, but pushed-route screens and bottom sheets didn't. Fixed by
+wrapping each affected screen/sheet body in `SafeArea(top: false)`
+individually (node detail, settings, notes, video library, care guide,
+glossary, timeline, add-note sheet, guided filing, video player) —
+deliberately not one blanket app-level `SafeArea`, which would have
+double-padded the nav-bar-aware bottom shell.
+
+**(3) Per-video notes + non-YouTube links.** `ContentItem` gained a
+`note` field (shown in italics under the video everywhere it's listed)
+and an `externalUrl` field alongside the existing `videoId`, with a
+constructor assertion that exactly one is set. Guided filing
+(`lib/features/content/guided_filing_screen.dart`) now accepts any
+http(s) link: a recognised YouTube link still auto-fetches title/
+thumbnail via oEmbed as before; anything else is filed as a plain
+external link with a manually-typed title (no automatic metadata fetch
+possible for an arbitrary site) and opens via `url_launcher` instead of
+an embedded player. This keeps the privacy rule intact — the only
+network calls remain the YouTube oEmbed fetch and playing a chosen
+video/opening a chosen link, both still user-triggered.
+
+**(4) Single "all videos" screen.** Added `allContentItemsProvider`
+(flattens every node's video list, newest first) and a new Video
+library screen (`lib/features/content/video_library_screen.dart`,
+reachable from the Home app bar), mirroring the existing Notes screen.
+Both it and each node's own video list now share one
+`VideoItemTile` widget with built-in edit-note and delete actions.
+
+**(5) Notes couldn't be edited or deleted.** Added
+`ProgressNote.copyWith`, `ProgressRepository.updateNote`/`.deleteNote`,
+and matching `NotesNotifier` methods. `add_note_sheet.dart` now accepts
+an optional `existingNote` to edit in place; a new `NoteListTile` (used
+on both the per-node view and the Notes screen) adds edit/delete actions
+with a confirm dialog for delete.
+
+**(6) "Show technical reading" seemed to do nothing.** This setting was
+already wired correctly — it toggles whether Practice mode's cents
+number is shown. It looked broken for two compounding reasons: the
+Settings-toggle bug from the previous round (now fixed) made it easy to
+doubt any toggle on that screen, and the old Practice mode's flickering
+feedback (see next item) made it hard to even see the cents line before
+it changed again. Fixed in the course of fixing (7) — the setting's
+effect is now clearly visible on the redesigned, stable Verdict Card.
+
+**(7) Practice mode redesign.** Replaced continuous overwrite-as-you-go
+feedback with: a "Start listening" button that begins a 4-second visible
+countdown; a live `CentsGauge` (new `CustomPainter`, a semicircular dial
+with an "in tune" band and a needle that tracks live cents deviation)
+updates continuously during the countdown so the player gets real-time
+positional feedback without the text changing; then, once the window
+ends, one combined verdict is computed (most-common detected hole/breath
+during the window, cents averaged across readings) and shown on a
+persistent `_VerdictCard` that stays on screen until the player starts
+again. A "Cancel" option aborts early. This was built using the latitude
+the owner explicitly gave ("free to give your suggestions") — the timed
+countdown and the live dial were both requested; combining a *stable*
+verdict with a *live* dial (rather than making the dial itself the only
+feedback, or making the verdict live) was the design call made here.
+
+**(8) Harmonica care guide.** Added `lib/data/content/care_guide_content.dart`
+(five original sections: construction, holding, cleaning, storing, and
+common issues) and a `CareGuideScreen`, reachable from both the Home app
+bar and Settings.
+
+**(9) `CONTENT_CHECKLIST_DRAFT.md` content.** Not a code change — the
+file's content was pasted verbatim into chat for the owner, since the
+file exists in the repo but the owner couldn't locate it on their phone.
+
+**Verification:** `flutter analyze` clean; full pure-Dart suite (310
+tests) and widget suite (4 tests, one removed per the `testWidgets`+Hive
+rule below) both passing; `flutter build apk --release` succeeds;
+signing verified against the same sideload keystore; launcher activity
+re-verified. No version bump (`pubspec.yaml` stays `0.3.0+3`) — this is
+a feedback/polish round on the same v0.3 release, not new scope.
 
 ## Fixed after owner testing: settings toggles did nothing, plus a visual pass
 The owner reported (after installing the crash-fixed v0.3 APK) that the

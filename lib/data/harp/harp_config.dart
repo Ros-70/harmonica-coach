@@ -53,7 +53,11 @@ class HoleTone {
 /// The full set of playable notes for one harp key, plus lookup helpers
 /// used by the listening engine.
 class HarpConfig {
-  const HarpConfig({required this.key, required this.displayName, required this.tones});
+  const HarpConfig({
+    required this.key,
+    required this.displayName,
+    required this.tones,
+  });
 
   /// Short key code, e.g. "C".
   final String key;
@@ -77,7 +81,10 @@ class HarpConfig {
   /// passes its own target here rather than accepting an arbitrary pick.
   /// Leave it null for a genuinely blind lookup (ties then resolve to
   /// whichever tied tone is declared first in [tones]).
-  ({HoleTone tone, double cents}) nearestTone(double frequencyHz, {HoleTone? preferWhenTied}) {
+  ({HoleTone tone, double cents}) nearestTone(
+    double frequencyHz, {
+    HoleTone? preferWhenTied,
+  }) {
     HoleTone best = tones.first;
     double bestAbsCents = double.infinity;
     double bestCents = 0;
@@ -86,7 +93,10 @@ class HarpConfig {
       final absCents = cents.abs();
       final isExactTie = absCents == bestAbsCents;
       final tiePrefersThis =
-          isExactTie && preferWhenTied != null && tone.hole == preferWhenTied.hole && tone.breath == preferWhenTied.breath;
+          isExactTie &&
+          preferWhenTied != null &&
+          tone.hole == preferWhenTied.hole &&
+          tone.breath == preferWhenTied.breath;
       if (absCents < bestAbsCents || tiePrefersThis) {
         bestAbsCents = absCents;
         bestCents = cents;

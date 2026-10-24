@@ -128,4 +128,25 @@ const List<GlossaryEntry> glossaryEntries = [
         'breath direction instead of standard musical notation — e.g. '
         '"4 draw, 4 blow, 5 blow" for a short phrase.',
   ),
+  GlossaryEntry(
+    key: 'test-mode',
+    term: 'Test mode',
+    definition:
+        'A short, scored version of Practice mode (added in v0.4): you '
+        'play a handful of target notes in a row and get a score, which '
+        'is saved so you can see your progress over time. Practice mode '
+        'itself stays ungraded and unsaved — test mode is the separate, '
+        "graded option when you want one.",
+  ),
+  GlossaryEntry(
+    key: 'spaced-repetition',
+    term: 'Spaced repetition',
+    definition:
+        "A simple idea for deciding what's worth practising next: "
+        "something you haven't tried in a while, or didn't do well on "
+        'last time, is more "due" than something you just tested and '
+        'aced. The "what to practise next" suggestion on the home screen '
+        'uses a plain version of this once you have taken at least one '
+        'test.',
+  ),
 ];

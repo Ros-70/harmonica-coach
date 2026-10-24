@@ -9,6 +9,7 @@ import 'package:harmonica_coach/data/models/app_settings.dart';
 import 'package:harmonica_coach/data/models/content_item.dart';
 import 'package:harmonica_coach/data/models/progress_note.dart';
 import 'package:harmonica_coach/data/models/skill_node_progress.dart';
+import 'package:harmonica_coach/data/models/test_attempt.dart';
 import 'package:harmonica_coach/features/skill_tree/node_detail_screen.dart';
 import 'package:harmonica_coach/hive_registrar.g.dart';
 import 'package:hive_ce/hive.dart';
@@ -34,6 +35,7 @@ Future<void> _initTestHive() async {
   await Hive.openBox<AppSettings>(HiveBoxes.appSettings);
   await Hive.openBox<bool>(HiveBoxes.dismissedTips);
   await Hive.openBox<ContentItem>(HiveBoxes.contentItems);
+  await Hive.openBox<TestAttempt>(HiveBoxes.testAttempts);
 }
 
 void main() {

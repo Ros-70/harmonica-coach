@@ -4,25 +4,48 @@ An offline-first Android app that teaches 10-hole diatonic harmonica
 step by step — and, from Practice mode onward, actually listens to you
 play and tells you how close you are.
 
-**Status:** v0.1 through v0.3 built as one development. The release is
-`releases/HarmonicaCoach-v0.3.apk` — see `releases/RELEASE_NOTES.md` for
-what's in it and a checklist for trying it on your phone.
+**Status:** the full original plan (v0.1 through v1.0) is built. The
+release is `releases/HarmonicaCoach-v1.0.apk` — see
+`releases/RELEASE_NOTES.md` for what's in it and a checklist for trying
+it on your phone.
 
 ## What this app does
 - A guided skill tree: Orientation & Anatomy → Clean Single Notes →
   Simple Melodies → Tongue-Blocking → Bending → Positions &
   Improvisation, each with an original plain-language lesson.
 - A progress timeline and freeform practice notes with a quick
-  self-rating.
+  self-rating (editable and deletable).
 - A "what to practise next" suggestion, plus an optional daily
-  reminder.
+  reminder — see "The adaptive suggestion rule" below for how it
+  decides.
 - A glossary — every technical term gets a plain-language definition,
   linked the first time it appears in a lesson.
-- A video library you build yourself by pasting YouTube links — the app
-  never adds one on its own.
+- A video library you build yourself by pasting a link (YouTube or
+  otherwise) — the app never adds one on its own.
 - **Practice mode:** pick a note, play it on a real harmonica, and get
   live feedback in plain language (with an optional technical cents
-  reading).
+  reading) — ungraded, try it as often as you like.
+- **Test mode:** a short, scored sequence of 5 notes per topic, saved so
+  you can see your progress over time — unlocked once Orientation &
+  Anatomy is complete.
+- **Bend-accuracy detection:** the Bending topic's test measures how
+  close you get to a real bend target, not just a plain note.
+- Settings: harp key, light/dark/system theme, a pastel color palette,
+  a text-size slider, and an optional daily reminder.
+
+## The adaptive suggestion rule
+Before you've taken any test, the home screen's "what to practise next"
+card just points at the next topic in order. Once you've taken at least
+one test anywhere, it switches to a simple rule: for every topic you
+could currently work on, it asks "how due is this?" —
+- A topic you've never tested is always maximally due.
+- A topic you have tested gets more due the weaker your last score was,
+  *and* more due the longer it's been since you last tested it — so
+  letting something slide eventually outweighs even a good old score.
+
+Whichever topic is most due gets suggested, and if your last attempt on
+it had a specific note you missed, the suggestion names it directly
+(e.g. "hole 3 draw needed the most work") instead of a generic nudge.
 
 ## Privacy
 Everything stays on your phone. No accounts, no analytics, no ads, no
@@ -41,7 +64,8 @@ Quick start, once the toolchain is installed (`scripts/setup_toolchain.sh`):
 ```sh
 flutter analyze
 flutter test test/harp_config_test.dart test/scheduling_service_test.dart \
-  test/ingestion_service_test.dart test/yin_pitch_detector_test.dart
+  test/ingestion_service_test.dart test/yin_pitch_detector_test.dart \
+  test/bend_detection_test.dart test/test_scoring_test.dart
 bash scripts/run_flutter_tests.sh test/widget_smoke_test.dart
 flutter build apk --release
 ```

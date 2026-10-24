@@ -86,3 +86,24 @@ All notable changes to Harmonica Coach, in plain language.
   again.
 - A new Harmonica care guide (construction, holding, cleaning,
   storage, common issues) — Home app bar and Settings.
+
+## v1.0 (v0.4 + v1.0, built together) — `releases/HarmonicaCoach-v1.0.apk`
+- **Test mode:** a short, scored sequence of 5 target notes per topic
+  (Orientation excluded — it has no notes of its own), unlocked once
+  Orientation & Anatomy is complete. Each attempt gets a score out of
+  100 and is saved, building a history on that topic's page.
+- **Adaptive "what to practise next":** once you've taken at least one
+  test anywhere, the home screen's suggestion starts weighing which
+  topic scored weakest recently, or hasn't been tested in a while, and
+  names the specific note that needs the most work. Before your first
+  test, it works exactly as before (just the next topic in order).
+- **Bending accuracy:** the Bending topic's test now covers every
+  standard bend on this harmonica (half, whole, and step-and-a-half, on
+  every hole that has one), using the same listening engine as
+  everything else — extended, not duplicated — with its own
+  bending-specific plain-language coaching.
+- New automated tests covering every bend target (clean and with
+  background noise), the test-mode scoring rule, and the adaptive
+  suggestion rule — 345 pure-Dart tests in total now.
+- See `releases/RELEASE_NOTES.md` for the full "how to check this on
+  your phone" list.

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../data/content/skill_nodes_content.dart';
 import '../data/harp/c_key_harp.dart';
@@ -6,12 +7,15 @@ import '../data/models/app_settings.dart';
 import '../data/models/content_item.dart';
 import '../data/models/progress_note.dart';
 import '../data/models/skill_node_progress.dart';
+import '../data/models/test_attempt.dart';
 import '../services/audio_capture_service.dart';
 import '../services/ingestion_service.dart';
 import '../services/notification_service.dart';
 import '../services/pitch/practice_engine.dart';
 import '../services/progress_repository.dart';
 import '../services/scheduling_service.dart';
+
+const _uuid = Uuid();
 
 /// Single shared instances. Both are cheap, stateless wrappers around
 /// Hive/the notifications plugin, so a plain [Provider] (no state of its
@@ -106,10 +110,59 @@ final skillTreeProvider =
       SkillTreeNotifier.new,
     );
 
-/// Derived: the current "what to practise next" suggestion.
+/// Every test-mode attempt, across every node, newest first (v0.4).
+class TestAttemptsNotifier extends Notifier<List<TestAttempt>> {
+  @override
+  List<TestAttempt> build() =>
+      ref.read(progressRepositoryProvider).getAllTestAttempts();
+
+  /// Saves a completed test attempt. [results] is built by the test
+  /// screen from `scoreTarget` calls — see `test_scoring.dart`.
+  Future<TestAttempt> addAttempt({
+    required String nodeId,
+    required List<TestNoteResult> results,
+  }) async {
+    final attempt = TestAttempt(
+      id: _uuid.v4(),
+      nodeId: nodeId,
+      timestamp: DateTime.now(),
+      results: results,
+    );
+    final repo = ref.read(progressRepositoryProvider);
+    await repo.addTestAttempt(attempt);
+    state = repo.getAllTestAttempts();
+    ref.read(skillTreeProvider.notifier).markPracticed(nodeId);
+    return attempt;
+  }
+}
+
+final testAttemptsProvider =
+    NotifierProvider<TestAttemptsNotifier, List<TestAttempt>>(
+      TestAttemptsNotifier.new,
+    );
+
+/// Test attempts for one node, newest first, derived from
+/// [testAttemptsProvider].
+final testAttemptsForNodeProvider = Provider.family<List<TestAttempt>, String>(
+  (ref, nodeId) {
+    return ref
+        .watch(testAttemptsProvider)
+        .where((a) => a.nodeId == nodeId)
+        .toList();
+  },
+);
+
+/// Derived: the current "what to practise next" suggestion. Once any
+/// test attempt exists anywhere, this also weighs nodes' test scores and
+/// how long it's been since each was last tested — see
+/// `scheduling_service.dart`'s doc comment for the exact rule.
 final practiceSuggestionProvider = Provider<PracticeSuggestion?>((ref) {
   final progress = ref.watch(skillTreeProvider);
-  return suggestNextPractice(progress.values.toList());
+  final testAttempts = ref.watch(testAttemptsProvider);
+  return suggestNextPractice(
+    progress.values.toList(),
+    allTestAttempts: testAttempts,
+  );
 });
 
 /// All progress notes, newest first.

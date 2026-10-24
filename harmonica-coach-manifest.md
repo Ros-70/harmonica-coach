@@ -13,9 +13,10 @@
   on a 10-hole diatonic harmonica, using a guided skill tree, hand-curated
   content, and a listening engine that hears what you play and gives objective
   feedback.
-- **Status:** v0.3 released (`releases/HarmonicaCoach-v0.3.apk`) — v0.1
-  through v0.3 built as one development, per the build brief. Next
-  development (not started): v0.4 + v1.0.
+- **Status:** v1.0 released (`releases/HarmonicaCoach-v1.0.apk`) — the
+  full original plan (v0.1 through v1.0) is now built, across v0.1-v0.3
+  as one development and v0.4+v1.0 as a second. Only v2.x items (out of
+  scope per the build brief) remain unbuilt.
 - **Date started:** 23 October 2026
 - **Last updated:** 24 October 2026
 
@@ -91,6 +92,11 @@
     dependency via `youtube_player_flutter`, now used directly to open
     non-YouTube video links and to open a chosen video in the YouTube
     app) — no new package added.
+  - v0.4 + v1.0: no new packages — test mode and bend-accuracy detection
+    both reuse the existing Hive storage, `record`/`YinPitchDetector`
+    audio pipeline, and `uuid` (already a dependency, now also used for
+    `TestAttempt` ids the same way `ProgressNote`/`ContentItem` ids are
+    built).
 - **Signing:** one dedicated sideload keystore, committed (repo is
   private) at `android/app/sideload-keystore.jks`, wired via
   `android/key.properties`. Must be reused for every future build —
@@ -148,6 +154,18 @@
     (shared note tile with edit/delete); `lib/features/practice/widgets/cents_gauge.dart`
     (the live tuning-dial `CustomPainter` used in the redesigned Practice
     mode).
+  - v0.4 + v1.0 additions: `lib/data/models/test_attempt.dart`
+    (`TestAttempt`/`TestNoteResult` Hive models, plus the
+    accuracy/steadiness/scorePercent getters); `lib/data/content/node_test_notes.dart`
+    (`TestTarget`, and which notes/bends each node's test draws from);
+    `lib/services/pitch/test_scoring.dart` (the pure, unit-testable
+    pass/fail rule — `scoreTarget`); `lib/features/test_mode/test_mode_screen.dart`
+    + `lib/features/test_mode/widgets/test_history_tile.dart` (the test
+    flow and its history list). `PracticeEngine.analyzeBend` and
+    `BendReading` (in `practice_engine.dart`) and
+    `plainLanguageBendFeedback` (in `feedback_tiers.dart`) extend the
+    existing listening engine for bends — no new file for the engine
+    itself, by design (see Decisions log).
 
 ## 5. GitHub
 - **Repo URL:** github.com/Ros-70/harmonica-coach (private)
@@ -159,10 +177,8 @@
   app (it was only ever on the feature branch until then). A future
   session should keep developing on its own `ccr-*` working branch as
   usual, and merge to `main` again only if asked.
-- **Last commit summary:** Owner feedback round 3 — palette/font settings,
-  note + video edit/delete, non-YouTube video links, video library
-  screen, redesigned timed Practice mode with live dial, care guide,
-  nav-bar SafeArea fixes
+- **Last commit summary:** v0.4 + v1.0 — test mode with scored history,
+  adaptive "what to practise next", and bend-accuracy detection
 - **Last commit date:** 24 October 2026
 
 ## 6. Testing
@@ -170,18 +186,19 @@
   pitch detection) → emulator → physical device with a real harmonica
 - **Emulator/device used:** Pixel 4a emulator (Android 15, API 35); OnePlus 12
 - **What has been tested and works:**
-  - `flutter analyze`: clean, no issues (through the owner feedback
-    round 3 update).
-  - Unit tests (310 as of the feedback round 3 update): harp
-    frequency→cents math and nearest-tone lookup; the "what to practise
-    next" suggestion rule; YouTube link/id parsing; and 280+
-    synthetic-signal pitch-detection tests — all 20 notes, offsets of
-    exactly on pitch and ±10/±25/±45 cents, with and without added
-    background noise, asserting correct hole/breath and cents within
-    tolerance (±5 cents clean, ±12 noisy).
-  - Widget tests (4 as of the feedback round 3 update): home suggestion
-    card; skill-tree list; a node's empty-videos gap prompt; Practice
-    tab renders unlocked with a target note and "Start listening".
+  - `flutter analyze`: clean, no issues (through the v0.4+v1.0 update).
+  - Unit tests (345 as of v1.0): harp frequency→cents math and
+    nearest-tone lookup; the "what to practise next" suggestion rule,
+    including its new adaptive cases; YouTube link/id parsing; 280+
+    synthetic-signal single-note pitch-detection tests (all 20 notes,
+    offsets of exactly on pitch and ±10/±25/±45 cents, with and without
+    noise, ±5 cents clean/±12 noisy tolerance); 24 synthetic-signal
+    bend-detection tests covering all 12 standard bend targets the same
+    way, plus 3 bend-direction sanity checks; and 9 tests of the
+    test-mode scoring rule and `TestAttempt`'s score getters.
+  - Widget tests (4, unchanged since v0.3.1): home suggestion card;
+    skill-tree list; a node's empty-videos gap prompt; Practice tab
+    renders unlocked with a target note and "Start listening".
   - `flutter build apk --release`: succeeds every time, output verified
     signed with the sideload keystore (not debug).
   - **Not tested:** real microphone input (no mic in this cloud
@@ -239,6 +256,12 @@
 | 2026-10-24 | Discovered: `await box.put(...)` on a Hive native-VM box hangs forever inside a `testWidgets()` body in this environment | Confirmed with a minimal reproduction (bare Hive init + put, no app code). Unrelated to the already-known widget-test shutdown hang. Going forward, Notifier/Hive logic is tested with a plain `test()` + bare `ProviderContainer()` (see `test/settings_notifier_test.dart`), not `testWidgets()`. Documented as a standing rule in CLAUDE.md. |
 | 2026-10-24 | Added consistent Material 3 component theming + per-topic icons (`lib/app/theme.dart`, `lib/data/content/skill_node_icons.dart`) | Owner asked for visual polish ("plain-jane" look). Purely cosmetic — cards, buttons, nav bar, inputs get rounded corners and warmer surface colors; no behavioural change. |
 | 2026-10-24 | Fast-forward merged `ccr-ca9d52a3-qdqb6h` into `main` | Owner noticed the APK wasn't visible on GitHub's mobile app — it only existed on the feature branch. `main` was a direct ancestor so this was a clean fast-forward, no conflicts. Done once, at explicit request; future sessions keep developing on their own working branch. |
+| 2026-10-24 | `TestAttempt`/`TestNoteResult` use typeIds 8/9, the next free ones after the existing 1-7 | Hive typeIds must be globally unique and never reused for a different shape once data exists on a device; picking the next free numbers (rather than reusing or renumbering anything) keeps every existing box's stored data readable after the update. |
+| 2026-10-24 | `TestNoteResult.breath` is a plain `String` ('blow'/'draw'), not the existing `Breath` enum | `Breath` (in `harp_config.dart`) is pure domain logic with no Hive annotations; turning an already-stable, widely-used file into a Hive type just for this one new model was more change than the benefit of avoiding a tiny string duplication. |
+| 2026-10-24 | Test mode scores a note correct within ±25 cents (±35 for a bend), looser than Practice mode's own ±10 "right in the pocket" tier | Test mode is pass/fail for a real human player, not a vibe check on a synthetic signal — a strict threshold borrowed from the pitch-detector's own precision tests would mark almost every real attempt "wrong" even when it sounded fine to the ear. Bending gets extra leeway because the Bending lesson itself says reliable bending can take weeks. |
+| 2026-10-24 | Adaptive scheduling's "due score" = (100 - latest test score) + 2 points per day since that test, capped at 100; untested nodes score 100 | A simple, explainable combination of the two real spaced-repetition ingredients (how well you did, how long it's been) rather than a more "correct" but opaque formula — the owner (and a future session) should be able to read the rule and predict what it'll suggest. |
+| 2026-10-24 | `PracticeEngine.analyzeBend` measures cents directly against the known bend target rather than through `HarpConfig.nearestTone` | A bend target is always known in advance (the player picked which hole/bend to attempt, the same way Practice mode already knows its target) — searching the whole harp config for the "nearest" tone adds nothing and risks a bend landing closer to a neighbouring hole's pitch than its own target. |
+| 2026-10-24 | Tongue-Blocking and Positions & Improvisation's tests re-use plain single-note ranges rather than inventing a new "technique" check | Pitch detection can only tell *which note* sounded, never *which embouchure or playing style* produced it (pucker vs. tongue-blocking are pitch-identical; "good phrasing" isn't a pitch at all) — testing something listening genuinely can't verify would be dishonest about what the app can actually judge. |
 | 2026-10-24 | `ContentItem.videoId` made nullable, `externalUrl` added as the alternative (constructor-asserted exactly-one-of) rather than a separate model | Keeps one model/box for "a filed video" regardless of source, so every existing screen that lists `ContentItem`s (node detail, the new video library) works for both kinds with one shared tile widget, rather than branching per-screen. |
 | 2026-10-24 | Non-YouTube links get no automatic title/thumbnail fetch, open externally via `url_launcher` instead of an embedded player | oEmbed is YouTube-specific; fetching metadata from an arbitrary URL would mean a new, unvetted network call to an owner-chosen host, which the privacy rule in CLAUDE.md doesn't allow. A manually-typed title keeps filing a one-step action instead of a blocked one. |
 | 2026-10-24 | Settings gets a 6-swatch palette (one warm default + five pastel options) feeding `ColorScheme.fromSeed`, not a full custom-theme builder | Owner asked for "mostly pastel" options specifically; a fixed small set stays easy for a beginner to pick from and keeps every screen's contrast/accessibility already validated by Material 3's seed-color algorithm, rather than letting arbitrary color combinations break readability. |
@@ -247,39 +270,30 @@
 | 2026-10-24 | Bottom-bar overlap fixed with per-screen `SafeArea(top: false)`, not one app-level `SafeArea` | The bottom navigation shell already reserves its own bottom inset; wrapping the whole app in another `SafeArea` would double-pad every screen under it. Applying it individually to pushed routes and bottom sheets (which don't get the shell's handling) fixes exactly the screens the owner reported without affecting the ones that already worked. |
 
 ## 8. Next session — start here
-- **Where we left off:** v0.1, v0.2 and v0.3 all built, checked, and
-  released as planned — `releases/HarmonicaCoach-v0.3.apk` is the
-  deliverable for this development. This development is **done**.
-- **Next development (build v0.4 + v1.0, when asked to start it):**
-  1. v0.4 — Phase 4: scored test mode (short sequences of target notes
-     per node, score accuracy + steadiness, store every result) and
-     adaptive scheduling (extend
-     `lib/services/scheduling_service.dart`'s `suggestNextPractice` to
-     weight nodes/notes with weaker or older scores — a simple,
-     documented spaced-repetition rule, explained in plain language in
-     the README once built). Show test history per node.
-  2. v1.0 — Phase 5: bend-accuracy detection, extending the *same*
-     `PracticeEngine`/`YinPitchDetector` — `HoleTone.bendStepsSemitones`
-     already has the bend-depth data this needs, unused until now.
-     Extend the synthetic tests to cover every bend target in Section 3
-     of the build brief. Bending practice/tests live under the Bending
-     node, unlocking after Clean Single Notes.
-  3. Keep storage additive: add new Hive models/boxes (e.g.
-     `TestAttempt`) alongside the existing `SkillNodeProgress`/
-     `ProgressNote`/`ContentItem`/`AppSettings` ones rather than
-     reworking them.
+- **Where we left off:** every phase in `HARMONICA_BUILD_BRIEF_v1.1.md`
+  (v0.1 through v1.0) is built, checked, and released —
+  `releases/HarmonicaCoach-v1.0.apk` is the current deliverable. This
+  development is **done**. There is no next phase queued; v2.x items
+  (full tune recognition, extra harp keys, web-refresh suggestions, a
+  graphic tree view) are explicitly out of scope per the build brief.
+  A future session should treat further work as a new request from the
+  owner, not an assumed continuation — read whatever the owner actually
+  asks for before building anything.
 - **Anything I (the developer) need to do manually:**
   - **Review `CONTENT_CHECKLIST_DRAFT.md`** — it's draft wording, not
-    final.
-  - **Install `releases/HarmonicaCoach-v0.3.apk`** on the Pixel 4a
-    emulator and the OnePlus 12, and go through
-    `releases/RELEASE_NOTES.md`'s checklist — especially Practice mode
-    with a real harmonica, which this cloud session could not test
-    (no microphone here; synthetic-signal automated tests are the
-    proof instead).
+    final (its content was also pasted verbatim into chat once already,
+    on request).
+  - **Install `releases/HarmonicaCoach-v1.0.apk`** on a real device (it
+    installs over the earlier v0.3 APK without losing progress — same
+    signing key), and go through `releases/RELEASE_NOTES.md`'s
+    checklist — especially Practice mode, Test mode, and the Bending
+    topic's bend test with a real harmonica, none of which this cloud
+    session can test directly (no microphone here; synthetic-signal
+    automated tests are the proof instead).
   - This cloud session developed on branch `ccr-ca9d52a3-qdqb6h` (a
-    session-environment requirement) rather than directly on `main` —
-    merge it to `main` if you want `main` to have this code.
+    session-environment requirement) and `main` has been fast-forward
+    merged to match it twice now, both times at explicit owner request —
+    not an ongoing policy; merge again only if asked.
 
 ---
 
@@ -300,9 +314,10 @@
 6. **Piece / sequence recognition.** *(nice-to-have, later)*
 7. *Optional, last:* **web-refresh that suggests** candidates for approval.
 
-**Handoff note for Claude Code:** Superseded by HARMONICA_BUILD_BRIEF_v1.1.md,
-which builds steps 1–3 now as one development (v0.3 release); steps 4–5 (v0.4, v1.0)
-are the next development; steps 6–7 remain out of scope.
+**Handoff note for Claude Code:** Superseded by HARMONICA_BUILD_BRIEF_v1.1.md.
+Steps 1–3 were built as the v0.3 release; steps 4–5 (v0.4, v1.0) were built
+together in a second development and released as v1.0 — see BUILD_LOG.md's
+"Built: v0.4 + v1.0" section. Steps 6–7 remain out of scope (v2.x).
 Original note: Build step 1 only first — a working offline
 skill tree + timeline + scheduler is usable on its own and contains zero of the
 hard audio work. Treat real-time audio (steps 3+) as the hard, fiddly part and

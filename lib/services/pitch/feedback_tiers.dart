@@ -29,3 +29,26 @@ String plainLanguageFeedback(double cents) {
   }
   return 'Right in the pocket!'; // unreachable in practice, kept for exhaustiveness
 }
+
+/// Turns a *bend* attempt's cents deviation from its target (see
+/// `PracticeEngine.analyzeBend`) into coaching language — v1.0. Written
+/// separately from [plainLanguageFeedback] because the mechanics are
+/// different: an unbent note is about breath/embouchure, but a bend is
+/// about mouth-and-throat shape (see the Bending lesson in
+/// `skill_nodes_content.dart`), so the wording shouldn't mix the two.
+String plainLanguageBendFeedback(double cents) {
+  final magnitude = cents.abs();
+  final notBentEnough = cents > 0; // sharp of the bend target = under-bent
+
+  if (magnitude <= 15) return 'Right on target for that bend!';
+
+  if (magnitude <= 40) {
+    return notBentEnough
+        ? 'Close — bend just a little further.'
+        : 'A touch too far — ease back slightly.';
+  }
+
+  return notBentEnough
+      ? "Still a fair way from the target bend — keep changing your mouth and throat shape, not your air pressure."
+      : 'Bent further than the target — ease back toward the starting note.';
+}

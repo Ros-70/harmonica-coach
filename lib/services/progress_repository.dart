@@ -7,6 +7,7 @@ import '../data/models/app_settings.dart';
 import '../data/models/content_item.dart';
 import '../data/models/progress_note.dart';
 import '../data/models/skill_node_progress.dart';
+import '../data/models/test_attempt.dart';
 
 const _uuid = Uuid();
 
@@ -26,6 +27,8 @@ class ProgressRepository {
   Box<bool> get _dismissedTipsBox => Hive.box<bool>(HiveBoxes.dismissedTips);
   Box<ContentItem> get _contentItemsBox =>
       Hive.box<ContentItem>(HiveBoxes.contentItems);
+  Box<TestAttempt> get _testAttemptsBox =>
+      Hive.box<TestAttempt>(HiveBoxes.testAttempts);
 
   // --- Settings ---------------------------------------------------------
 
@@ -131,4 +134,23 @@ class ProgressRepository {
     items.sort((a, b) => b.addedAt.compareTo(a.addedAt));
     return items;
   }
+
+  // --- Test mode attempts (v0.4) ----------------------------------------
+
+  List<TestAttempt> getTestAttemptsForNode(String nodeId) {
+    final attempts = _testAttemptsBox.values
+        .where((a) => a.nodeId == nodeId)
+        .toList();
+    attempts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return attempts;
+  }
+
+  List<TestAttempt> getAllTestAttempts() {
+    final attempts = _testAttemptsBox.values.toList();
+    attempts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return attempts;
+  }
+
+  Future<void> addTestAttempt(TestAttempt attempt) =>
+      _testAttemptsBox.put(attempt.id, attempt);
 }

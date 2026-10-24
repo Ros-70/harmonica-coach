@@ -3,15 +3,17 @@
 Read this file first in any new or resumed session. It says where things
 stand, right now, in plain language.
 
-## Current version: v0.3 released — this development is done
+## Current version: v1.0 released — the full original plan is built
 
 ## Status
-v0.1 through v0.3 are built, tested, and released as one APK:
-`releases/HarmonicaCoach-v0.3.apk`. This matches the build brief's scope
-exactly — v0.1/v0.2 were internal checkpoints only, v0.3 is the one
-published release. **The next development is v0.4 + v1.0** (see "Next",
-below) — do not start it unless asked; this file exists so that session
-can pick up cleanly when it does.
+v0.1 through v1.0 are all built, tested, and released. The v0.3 round
+shipped `releases/HarmonicaCoach-v0.3.apk`; this session built v0.4
+(test mode + adaptive scheduling) and v1.0 (bend-accuracy detection)
+together, as one development, per the owner's "proceed to the full v1.0
+build" request, and released `releases/HarmonicaCoach-v1.0.apk`. This
+completes everything in `HARMONICA_BUILD_BRIEF_v1.1.md` — v2.x items
+(full tune recognition, extra harp keys, web-refresh suggestions, a
+graphic tree view) remain explicitly out of scope, not started.
 
 ## Done (all three phases)
 - v0.1 — skill tree (6 nodes, original lessons), progress timeline,
@@ -34,14 +36,26 @@ can pick up cleanly when it does.
   behind a Settings toggle. Practice mode screen, available any time
   (no lock), microphone permission requested only on first "Start
   listening" tap. RECORD_AUDIO permission added for exactly this.
+- v0.3.1 — owner feedback round: Settings palette/font-size controls,
+  note+video edit/delete, non-YouTube video links, a Video library
+  screen, a redesigned timed Practice mode with a live dial, a
+  harmonica care guide, and fixes for the Settings-toggle bug and
+  content hidden behind Android's nav bar. See the "Fixed after owner
+  feedback round 3" section below for detail.
+- v0.4 + v1.0 (built together) — Test mode (scored, 5-note sequences
+  per topic, saved history), an adaptive "what to practise next" rule
+  that weighs recent test scores and staleness, and bend-accuracy
+  detection extending the same listening engine. See "Built: v0.4 + v1.0"
+  below for detail.
 
 ## Checks (all passing)
 - `flutter analyze` — no issues.
-- `flutter test` — all tests pass: 310 pure-Dart tests (harp
-  frequency/cents math, scheduling rule, YouTube link parsing, and —
-  the big one — 280+ synthetic-signal pitch-detection tests covering
-  all 20 notes × required cents offsets × with/without noise) + 4
-  widget tests.
+- `flutter test` — all tests pass: 345 pure-Dart tests (harp
+  frequency/cents math, scheduling rule — including the new adaptive
+  cases, YouTube link parsing, test-mode scoring, 280+ synthetic-signal
+  single-note pitch-detection tests, and 27 new bend-detection tests
+  covering every standard bend target clean and with noise) + 4 widget
+  tests.
   - **Known container quirk, not an app bug:** the headless
     `flutter_tester` engine reliably finishes every widget test but
     then hangs during its own process shutdown instead of exiting.
@@ -63,23 +77,14 @@ can pick up cleanly when it does.
 Not needed — v0.3's listening engine passed its required tests, so the
 real release is v0.3, not a v0.2 fallback.
 
-## Next (the *next* development — do not start without being asked)
-1. v0.4 — Phase 4: scored test mode (short sequences of target notes
-   per node, scored on accuracy + steadiness, results stored) and
-   adaptive scheduling (the "what to practise next" rule — currently
-   `lib/services/scheduling_service.dart`'s `suggestNextPractice` —
-   starts weighting individual note scores, not just node order).
-   Explain the scheduling rule in plain language in the README once
-   built.
-2. v1.0 — Phase 5: bend-accuracy detection, extending the *same*
-   `PracticeEngine`/`YinPitchDetector` (no second audio system) —
-   `HoleTone.bendStepsSemitones` already carries the bend-depth data
-   needed for this, unused until now. Extend the synthetic tests to
-   cover every bend target.
-3. Both should keep using the same Hive storage approach; `ContentItem`,
-   `SkillNodeProgress` and `ProgressNote` schemas are stable and don't
-   need to change for v0.4/v1.0 — add new models/boxes alongside them
-   (e.g. a `TestAttempt` box) rather than reworking what's there.
+## Next
+The original build brief's full scope (v0.1 through v1.0) is now
+complete. There is no next development queued — v2.x items (full
+tune/sequence recognition, additional harp keys, a web-refresh
+suggestion feature, a graphic tree-style progress view) are explicitly
+out of scope per the build brief, and weren't started. A future session
+should treat any further work as a fresh request from the owner, not an
+assumed continuation.
 
 ## Open problems
 None blocking. The two things worth remembering (see "Checks" above and
@@ -87,6 +92,97 @@ the next two sections): the widget-test shutdown hang is a container
 quirk, not a code bug; and Hive box writes hang forever if awaited
 inside a `testWidgets` body in this environment (also not an app bug —
 see below).
+
+## Built: v0.4 + v1.0 (test mode, adaptive scheduling, bend accuracy)
+The owner, after trying the v0.3.1 feedback round, asked to "proceed to
+the full v1.0 build" — the manifest's own "next development" entry,
+v0.4 and v1.0 together. Built autonomously per CLAUDE.md, making the
+design calls below where the build brief left room for judgment, and
+recording each one in the manifest's Decisions log.
+
+**Test mode (v0.4).** New `TestAttempt`/`TestNoteResult` Hive models
+(`lib/data/models/test_attempt.dart`, typeIds 8/9 — next free after the
+existing 1-7) and a `testAttempts` Hive box. Each attempt is a short
+(5-note) sequence drawn from a per-node candidate pool
+(`lib/data/content/node_test_notes.dart`), shuffled fresh each run so a
+retry isn't the identical sequence. Scoring is pure, pre-audio logic
+(`lib/services/pitch/test_scoring.dart`'s `scoreTarget`, and
+`TestAttempt`'s `accuracy`/`steadiness`/`scorePercent` getters) so it's
+unit-testable without any audio/widget harness — same philosophy as the
+synthetic-signal pitch tests. A note counts as correct within ±25 cents
+(±35 for a bend — bending precisely is harder); accuracy is the hit
+rate, steadiness is based on average cents-off among notes that were
+*heard at all* (so one missed note doesn't also crater the steadiness
+of the notes that were actually played), and the displayed score blends
+them 70/30 toward accuracy. `TestModeScreen`
+(`lib/features/test_mode/test_mode_screen.dart`) runs the sequence with
+the same per-target countdown-plus-live-dial pattern as Practice mode,
+then a quick hit/miss flash between notes, then a final score screen.
+Reachable from a node's own page once Orientation & Anatomy is
+complete (test mode doesn't test Orientation's own content — it has no
+notes). Past attempts are listed on the node's page, newest first
+(`TestHistoryTile`).
+
+**Which notes each topic tests** was a judgment call, documented in
+`node_test_notes.dart`'s own doc comment: ranges matched to what each
+lesson actually teaches (e.g. Simple Melodies tests holes 3-6, the range
+its named starter tunes use), honestly scoped where listening alone
+can't verify the real skill (Tongue-Blocking's test re-uses the
+single-note range rather than pretending to check embouchure, since
+pucker and tongue-blocking sound identical to a pitch detector;
+Positions & Improvisation tests the cross-harp note range, not actual
+improvisation).
+
+**Adaptive scheduling (v0.4).** `scheduling_service.dart`'s
+`suggestNextPractice` gained an optional `allTestAttempts` parameter
+(default empty, so every pre-existing call site and test keeps working
+unchanged). Until any test attempt exists anywhere, behaviour is
+byte-for-byte the old rule (earliest incomplete unlocked node by tree
+order) — a brand-new player's experience doesn't change. Once test
+history exists, each unlocked/incomplete node gets a "due score": a
+never-tested node scores 100 (maximally due); a tested one scores
+`(100 - latest scorePercent) + 2 per day since that attempt`, capped at
+100 — so a weak recent score *and* simple staleness both raise priority,
+a plain version of spaced repetition. The highest-due node is suggested,
+and if its latest attempt has a wrong note, the single weakest one
+(not-heard-at-all ranks worse than heard-but-off-pitch) is named in the
+message for a concrete nudge. Explained in plain language in the
+glossary (`spaced-repetition` entry) and `README.md`.
+
+**Bend-accuracy detection (v1.0).** `PracticeEngine.analyzeBend` (new
+method, alongside the existing `analyze`) reuses the same `YinPitchDetector`
+instance — no second audio pipeline — but skips `HarpConfig.nearestTone`'s
+whole-config search entirely: a bend target is measured directly against
+its own known target frequency (the base hole's unbent pitch, lowered by
+the intended bend depth in semitones), since the player already knows
+which hole they're bending the same way Practice mode already knows
+its target. Returns a `BendReading` with its own plain-language coaching
+(`plainLanguageBendFeedback` in `feedback_tiers.dart`) worded around
+mouth/throat shape rather than breath, since that's what the Bending
+lesson actually teaches. The Bending topic's test pool is every standard
+bend from the build brief's Section 3 (12 total: holes 1/4/6 draw and
+8/9 blow at a half step, hole 2 draw at half+whole, hole 3 draw at
+half+whole+1½, hole 10 blow at half+whole).
+
+**New automated tests** (`test/bend_detection_test.dart`,
+`test/test_scoring_test.dart`, plus 3 new cases in
+`scheduling_service_test.dart`): every one of the 12 standard bend
+targets, clean and with background noise (24 tests, mirroring the
+existing single-note synthetic-signal tests' tolerances: ±5 cents clean,
+±12 noisy), 3 direction sanity checks (unbent reads as "not bent
+enough", over-bending reads negative, exactly-on-target reads
+encouraging), 9 tests of the scoring rule and `TestAttempt`'s getters,
+and 3 tests of the adaptive suggestion rule (weak score outranks
+never-tested, staleness outranks a too-recent good score, the weakest
+note is named correctly). 345 pure-Dart tests pass in total now, plus
+the existing 4 widget tests (unchanged — none of this needed new ones,
+since the existing structural assertions didn't touch test mode).
+
+**Verification:** `flutter analyze` clean; full suite passing as above;
+`flutter build apk --release` succeeds; signing re-verified against the
+same sideload keystore (same SHA-256); launcher activity re-verified.
+Version bumped to `1.0.0+4` (first bump since the original `0.3.0+3` —
+this is genuinely new scope, matching the versioning rule in CLAUDE.md).
 
 ## Fixed after owner feedback round 3 (nine items, one combined update)
 The owner sent nine items after trying v0.3.1 for real: (1) asked whether

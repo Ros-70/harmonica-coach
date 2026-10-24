@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../data/harp/harp_config.dart';
 import 'feedback_tiers.dart';
 import 'yin_pitch_detector.dart';
@@ -12,6 +14,23 @@ class PracticeReading {
   });
 
   final HoleTone detectedTone;
+  final double cents;
+  final String plainFeedback;
+}
+
+/// One analysed moment of a *bend* attempt (v1.0): how far the pitch sat
+/// from the specific bend depth being aimed for, in cents, plus the
+/// matching plain-language coaching. Unlike [PracticeReading], there is
+/// no "detected tone" lookup — the player already knows which hole and
+/// breath they're bending (test mode or a future bend-practice screen
+/// always shows it), so this measures directly against that known
+/// target rather than searching the whole harp config.
+class BendReading {
+  const BendReading({required this.cents, required this.plainFeedback});
+
+  /// How far off the *bend target* pitch the player was: 0 means right
+  /// on the bend; positive means not bent far enough (still sharp of the
+  /// target); negative means bent past it.
   final double cents;
   final String plainFeedback;
 }
@@ -49,6 +68,32 @@ class PracticeEngine {
       detectedTone: nearest.tone,
       cents: nearest.cents,
       plainFeedback: plainLanguageFeedback(nearest.cents),
+    );
+  }
+
+  /// Analyses one window of audio as a *bend* attempt (v1.0) — the same
+  /// [detector] as [analyze], extended rather than replaced (per
+  /// CLAUDE.md: "no second audio system"). [baseTone] is the bendable
+  /// hole/breath the player is working on, and [bendSemitones] the
+  /// specific standard depth being aimed for (see
+  /// `HoleTone.bendStepsSemitones`); the target pitch is [baseTone]'s
+  /// unbent frequency lowered by that many semitones (bends always lower
+  /// pitch — see `HoleTone`'s doc comment).
+  BendReading? analyzeBend(
+    List<double> samples,
+    double sampleRateHz, {
+    required HoleTone baseTone,
+    required double bendSemitones,
+  }) {
+    final pitch = detector.detectPitch(samples, sampleRateHz);
+    if (pitch == null) return null;
+
+    final targetFrequencyHz =
+        baseTone.frequencyHz * math.pow(2, -bendSemitones / 12);
+    final cents = centsBetween(pitch.frequencyHz, targetFrequencyHz);
+    return BendReading(
+      cents: cents,
+      plainFeedback: plainLanguageBendFeedback(cents),
     );
   }
 }

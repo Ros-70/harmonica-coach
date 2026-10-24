@@ -6,6 +6,7 @@ import 'models/app_settings.dart';
 import 'models/content_item.dart';
 import 'models/progress_note.dart';
 import 'models/skill_node_progress.dart';
+import 'models/test_attempt.dart';
 
 /// Registers every Hive adapter and opens every box the app uses. Called
 /// once from `main()` before `runApp`. All data lives only on the device
@@ -19,4 +20,5 @@ Future<void> setUpHive() async {
   await Hive.openBox<AppSettings>(HiveBoxes.appSettings);
   await Hive.openBox<bool>(HiveBoxes.dismissedTips);
   await Hive.openBox<ContentItem>(HiveBoxes.contentItems);
+  await Hive.openBox<TestAttempt>(HiveBoxes.testAttempts);
 }

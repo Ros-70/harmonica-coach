@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data/content/node_test_notes.dart';
 import '../../data/content/onboarding_tips.dart';
 import '../../data/content/skill_nodes_content.dart';
 import '../../data/models/content_item.dart';
 import '../../data/models/skill_node_progress.dart';
+import '../../data/models/test_attempt.dart';
 import '../content/guided_filing_screen.dart';
 import '../content/widgets/video_item_tile.dart';
 import '../notes/add_note_sheet.dart';
 import '../notes/widgets/note_list_tile.dart';
 import '../onboarding/tip_banner.dart';
+import '../test_mode/test_mode_screen.dart';
+import '../test_mode/widgets/test_history_tile.dart';
 import 'widgets/lesson_text.dart';
 import 'widgets/status_chip.dart';
 
@@ -26,6 +30,10 @@ class NodeDetailScreen extends ConsumerWidget {
     final status = progress?.status ?? SkillNodeStatus.locked;
     final notes = ref.watch(notesForNodeProvider(nodeId));
     final videos = ref.watch(contentForNodeProvider(nodeId));
+    final testAttempts = ref.watch(testAttemptsForNodeProvider(nodeId));
+    final orientationCompleted =
+        ref.watch(skillTreeProvider)['orientation']?.status ==
+        SkillNodeStatus.completed;
     final bodyStyle = Theme.of(context).textTheme.bodyLarge;
 
     return Scaffold(
@@ -79,6 +87,14 @@ class NodeDetailScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 32),
                   _VideosSection(nodeId: nodeId, videos: videos),
+                  if (nodeTestTargets.containsKey(nodeId)) ...[
+                    const Divider(height: 32),
+                    _TestSection(
+                      nodeId: nodeId,
+                      orientationCompleted: orientationCompleted,
+                      attempts: testAttempts,
+                    ),
+                  ],
                   const Divider(height: 32),
                   Row(
                     children: [
@@ -172,6 +188,62 @@ class _VideosSection extends StatelessWidget {
           )
         else
           ...videos.map((item) => VideoItemTile(item: item)),
+      ],
+    );
+  }
+}
+
+/// Test mode (v0.4) for this node: either a note that it unlocks once
+/// Orientation & Anatomy is completed (per the build brief), or the
+/// "Take a test" entry point plus past attempts, newest first.
+class _TestSection extends StatelessWidget {
+  const _TestSection({
+    required this.nodeId,
+    required this.orientationCompleted,
+    required this.attempts,
+  });
+
+  final String nodeId;
+  final bool orientationCompleted;
+  final List<TestAttempt> attempts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text('Test mode', style: Theme.of(context).textTheme.titleMedium),
+            const Spacer(),
+            if (orientationCompleted)
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => TestModeScreen(nodeId: nodeId),
+                  ),
+                ),
+                icon: const Icon(Icons.quiz_outlined),
+                label: const Text('Take a test'),
+              ),
+          ],
+        ),
+        if (!orientationCompleted)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              'Complete "Orientation & Anatomy" first to unlock test mode — '
+              'a short, scored version of practice, saved so you can see '
+              'your progress over time.',
+            ),
+          )
+        else if (attempts.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: Text("You haven't taken a test on this node yet."),
+          )
+        else
+          ...attempts.take(5).map((a) => TestHistoryTile(attempt: a)),
       ],
     );
   }

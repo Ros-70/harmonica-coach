@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../data/harp/c_key_harp.dart';
 import '../../data/models/app_settings.dart';
 import '../care_guide/care_guide_screen.dart';
+import '../help/help_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -207,6 +208,18 @@ class SettingsScreen extends ConsumerWidget {
               ),
               value: settings.showTechnicalFeedback,
               onChanged: notifier.setShowTechnicalFeedback,
+            ),
+            const Divider(),
+            const _SectionHeader('Help'),
+            ListTile(
+              title: const Text('Help'),
+              subtitle: const Text(
+                'How each screen and mode works, permissions, troubleshooting',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const HelpScreen())),
             ),
           ],
         ),

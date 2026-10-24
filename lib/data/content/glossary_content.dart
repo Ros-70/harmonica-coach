@@ -132,8 +132,8 @@ const List<GlossaryEntry> glossaryEntries = [
     key: 'test-mode',
     term: 'Test mode',
     definition:
-        'A short, scored version of Practice mode (added in v0.4): you '
-        'play a handful of target notes in a row and get a score, which '
+        'A short, scored version of Practice mode: you play a handful of '
+        'target notes in a row and get a score, which '
         'is saved so you can see your progress over time. Practice mode '
         'itself stays ungraded and unsaved — test mode is the separate, '
         "graded option when you want one.",

@@ -97,6 +97,11 @@
     audio pipeline, and `uuid` (already a dependency, now also used for
     `TestAttempt` ids the same way `ProgressNote`/`ContentItem` ids are
     built).
+  - Polish round: `flutter_launcher_icons` (dev-only; actively
+    maintained on pub.dev, resolved cleanly against current Flutter
+    stable) generates the Android adaptive + legacy launcher icon from
+    `assets/icon/` at build time — nothing added to the shipped app
+    itself.
 - **Signing:** one dedicated sideload keystore, committed (repo is
   private) at `android/app/sideload-keystore.jks`, wired via
   `android/key.properties`. Must be reused for every future build —
@@ -166,6 +171,11 @@
     `plainLanguageBendFeedback` (in `feedback_tiers.dart`) extend the
     existing listening engine for bends — no new file for the engine
     itself, by design (see Decisions log).
+  - Polish round additions: `assets/icon/` (the original hand-drawn
+    harmonica artwork + the Python script that generated it, not part
+    of the shipped app — read at build time by `flutter_launcher_icons`
+    only); `lib/data/content/help_content.dart` +
+    `lib/features/help/help_screen.dart` (the Help screen's 15 topics).
 
 ## 5. GitHub
 - **Repo URL:** github.com/Ros-70/harmonica-coach (private)
@@ -177,8 +187,8 @@
   app (it was only ever on the feature branch until then). A future
   session should keep developing on its own `ccr-*` working branch as
   usual, and merge to `main` again only if asked.
-- **Last commit summary:** v0.4 + v1.0 — test mode with scored history,
-  adaptive "what to practise next", and bend-accuracy detection
+- **Last commit summary:** Polish round — original app icon, a detailed
+  Help screen, and a stale-text cleanup pass
 - **Last commit date:** 24 October 2026
 
 ## 6. Testing
@@ -196,9 +206,10 @@
     bend-detection tests covering all 12 standard bend targets the same
     way, plus 3 bend-direction sanity checks; and 9 tests of the
     test-mode scoring rule and `TestAttempt`'s score getters.
-  - Widget tests (4, unchanged since v0.3.1): home suggestion card;
+  - Widget tests (5 as of the polish round): home suggestion card;
     skill-tree list; a node's empty-videos gap prompt; Practice tab
-    renders unlocked with a target note and "Start listening".
+    renders unlocked with a target note and "Start listening"; the Help
+    icon on Home opens the Help screen with its topics.
   - `flutter build apk --release`: succeeds every time, output verified
     signed with the sideload keystore (not debug).
   - **Not tested:** real microphone input (no mic in this cloud
@@ -262,6 +273,9 @@
 | 2026-10-24 | Adaptive scheduling's "due score" = (100 - latest test score) + 2 points per day since that test, capped at 100; untested nodes score 100 | A simple, explainable combination of the two real spaced-repetition ingredients (how well you did, how long it's been) rather than a more "correct" but opaque formula — the owner (and a future session) should be able to read the rule and predict what it'll suggest. |
 | 2026-10-24 | `PracticeEngine.analyzeBend` measures cents directly against the known bend target rather than through `HarpConfig.nearestTone` | A bend target is always known in advance (the player picked which hole/bend to attempt, the same way Practice mode already knows its target) — searching the whole harp config for the "nearest" tone adds nothing and risks a bend landing closer to a neighbouring hole's pitch than its own target. |
 | 2026-10-24 | Tongue-Blocking and Positions & Improvisation's tests re-use plain single-note ranges rather than inventing a new "technique" check | Pitch detection can only tell *which note* sounded, never *which embouchure or playing style* produced it (pucker vs. tongue-blocking are pitch-identical; "good phrasing" isn't a pitch at all) — testing something listening genuinely can't verify would be dishonest about what the app can actually judge. |
+| 2026-10-24 | App icon is original artwork (hand-drawn via a Python/Pillow script, `assets/icon/make_icon.py`), not a downloaded image, despite the owner suggesting "maybe by downloading license-free resources" | Tried the download route first — this cloud session's network policy blocks most image/icon sites outright (Wikimedia Commons, OpenClipart, SVG Repo all refused by the egress proxy); the two reachable, genuinely permissive icon sets I could check directly on GitHub (Lucide/ISC, Tabler/MIT) confirmed they simply don't have a harmonica-specific icon, only generic music glyphs. Shipping something I couldn't verify the license of, or that wasn't actually "more representative," seemed worse than drawing one with zero licensing risk. |
+| 2026-10-24 | Launcher-icon foreground artwork is drawn larger than its own safe zone (fills ~86% of its canvas width) | Android's adaptive-icon XML (`mipmap-anydpi-v26/ic_launcher.xml`) adds its own ~16% inset around the foreground drawable. A first pass that already padded the harmonica down to a conservative size came out too small once that second, automatic inset was layered on top — sizing the source artwork larger compensates for the inset `flutter_launcher_icons` and Android apply afterward. |
+| 2026-10-24 | Help screen content is new/original, not copied from the README or release notes | The audiences differ: the README and release notes are written for the owner/a future Claude Code session reading the repo, while the Help screen is read by whoever is using the phone in the moment, mid-task — e.g. explicitly addressing "Practice mode vs. Test mode," which the owner's own README doesn't need to dwell on but a confused in-app reader does. |
 | 2026-10-24 | `ContentItem.videoId` made nullable, `externalUrl` added as the alternative (constructor-asserted exactly-one-of) rather than a separate model | Keeps one model/box for "a filed video" regardless of source, so every existing screen that lists `ContentItem`s (node detail, the new video library) works for both kinds with one shared tile widget, rather than branching per-screen. |
 | 2026-10-24 | Non-YouTube links get no automatic title/thumbnail fetch, open externally via `url_launcher` instead of an embedded player | oEmbed is YouTube-specific; fetching metadata from an arbitrary URL would mean a new, unvetted network call to an owner-chosen host, which the privacy rule in CLAUDE.md doesn't allow. A manually-typed title keeps filing a one-step action instead of a blocked one. |
 | 2026-10-24 | Settings gets a 6-swatch palette (one warm default + five pastel options) feeding `ColorScheme.fromSeed`, not a full custom-theme builder | Owner asked for "mostly pastel" options specifically; a fixed small set stays easy for a beginner to pick from and keeps every screen's contrast/accessibility already validated by Material 3's seed-color algorithm, rather than letting arbitrary color combinations break readability. |

@@ -93,9 +93,9 @@ const List<SkillNodeDef> skillNodes = [
         'for the middle of the harmonica (hole 4 or 5 is usually easiest '
         'to start on). Blow gently and listen: does it sound thin and '
         'clear (good — single note) or thick and buzzy (probably two '
-        'holes)? Once practice mode is available, use its live feedback to '
-        'confirm you are on exactly one hole before trying to move between '
-        'holes.',
+        'holes)? Use Practice mode\'s live feedback to confirm you are on '
+        'exactly one hole before trying to move between holes, or take '
+        'this node\'s test once you feel ready for a scored check.',
     commonMistakes:
         "Lips too wide, covering 2-3 holes without realising it. Biting "
         "down with the teeth, which muffles the tone and can bend the "
@@ -175,8 +175,8 @@ const List<SkillNodeDef> skillNodes = [
         'steady draw, then gradually change the back of your tongue and '
         'throat shape (a bit like sliding from an "ee" sound toward an '
         '"oh" sound, or slowly dropping your jaw) until the pitch drops. '
-        'Once practice mode is available, use its live feedback to see how '
-        'far you have actually bent compared to the target, and adjust '
+        'Use Practice mode\'s live feedback, or this node\'s test, to see '
+        'how far you have actually bent compared to the target, and adjust '
         'gradually rather than guessing by ear alone.',
     commonMistakes:
         "Forcing it with more air pressure instead of mouth shape — that "

@@ -127,6 +127,21 @@ void main() {
     expect(find.text('Hole 1 blow'), findsOneWidget);
   });
 
+  testWidgets('Help icon on Home opens the Help screen with its topics', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.byTooltip('Help'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Help'), findsWidgets);
+    expect(find.text('What are the main screens?'), findsOneWidget);
+  });
+
   // Settings toggles have their own regression test in
   // settings_notifier_test.dart, as a plain `test()` rather than a
   // `testWidgets()` here. Reason: this container's Hive setup (native VM

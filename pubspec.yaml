@@ -60,6 +60,18 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   build_runner: ^2.16.2
   hive_ce_generator: ^1.12.0
+  flutter_launcher_icons: ^0.14.4
+
+# Launcher icon source: an original flat-icon drawing of a harmonica
+# (see assets/icon/ and BUILD_LOG.md's decisions log for why it's
+# hand-drawn here rather than a downloaded image), generated into every
+# Android density/adaptive-icon file by `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  android: "ic_launcher"
+  image_path: "assets/icon/icon_flat.png"
+  adaptive_icon_background: "#FAF0E3"
+  adaptive_icon_foreground: "assets/icon/foreground.png"
+  min_sdk_android: 26
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

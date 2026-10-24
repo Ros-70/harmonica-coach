@@ -107,3 +107,17 @@ All notable changes to Harmonica Coach, in plain language.
   suggestion rule — 345 pure-Dart tests in total now.
 - See `releases/RELEASE_NOTES.md` for the full "how to check this on
   your phone" list.
+
+## v1.0 (polish round) — same release APK
+- **New app icon:** an original, hand-drawn harmonica (brass body,
+  silver comb plates, the row of holes) replacing Flutter's default
+  icon — see `BUILD_LOG.md` for why it's original artwork rather than a
+  downloaded image.
+- **New Help screen** (Home app bar, and linked from Settings): detailed,
+  plain-language answers covering every screen, the Practice-vs-Test
+  mode distinction, what each Setting does, permissions, troubleshooting,
+  and privacy.
+- A pass over every lesson/screen's text to catch anything left over
+  from before a feature existed (two lesson lines still said "once
+  practice mode is available" even though it's been built since v0.3;
+  a glossary entry mentioned an internal version number).

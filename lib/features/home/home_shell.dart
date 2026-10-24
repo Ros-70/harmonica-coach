@@ -6,6 +6,7 @@ import '../../data/content/skill_node_icons.dart';
 import '../care_guide/care_guide_screen.dart';
 import '../content/video_library_screen.dart';
 import '../glossary/glossary_screen.dart';
+import '../help/help_screen.dart';
 import '../notes/notes_screen.dart';
 import '../practice/practice_mode_screen.dart';
 import '../settings/settings_screen.dart';
@@ -115,6 +116,13 @@ class _HomeTab extends ConsumerWidget {
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+          ),
+          IconButton(
+            icon: const Icon(Icons.help_outline),
+            tooltip: 'Help',
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const HelpScreen())),
           ),
         ],
       ),

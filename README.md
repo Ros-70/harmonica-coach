@@ -32,6 +32,8 @@ it on your phone.
   close you get to a real bend target, not just a plain note.
 - Settings: harp key, light/dark/system theme, a pastel color palette,
   a text-size slider, and an optional daily reminder.
+- A detailed in-app Help screen (Home app bar, and Settings) covering
+  every screen, Practice vs. Test mode, permissions, and troubleshooting.
 
 ## The adaptive suggestion rule
 Before you've taken any test, the home screen's "what to practise next"

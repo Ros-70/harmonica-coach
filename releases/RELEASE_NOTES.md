@@ -116,6 +116,18 @@ A guide (Home app bar, and linked from Settings) covering how a
 harmonica is built, how to hold it, how to clean it, how to store it,
 and common issues to watch for.
 
+### A new app icon (polish round)
+The launcher icon is now an original drawing of a harmonica (brass
+body, silver comb plates, the row of holes), replacing Flutter's
+default icon.
+
+### A detailed Help screen (polish round)
+A new Help icon (Home app bar, and linked from Settings) with 15
+collapsible topics: what each screen does, the difference between
+Practice mode and Test mode, what each Settings option does, why the
+app asks for permissions and when, troubleshooting tips, what happens
+to your data across an update, and a plain-language privacy summary.
+
 ## What uses the internet
 Exactly two things, both only when you ask for them:
 1. Fetching a pasted YouTube video's title/thumbnail (tapping "fetch"
@@ -210,6 +222,14 @@ Go through this list on your actual device:
   changes each time.
 - [ ] **Care guide.** Tap the care guide icon on Home and confirm it
   opens and reads sensibly.
+- [ ] **New app icon.** Confirm the app's launcher icon (on your home
+  screen / app drawer) shows the new harmonica drawing, not Flutter's
+  old default icon.
+- [ ] **Help screen.** Tap the Help icon on Home (there are now 5 icons
+  along the top — confirm they all still fit without crowding or
+  getting cut off on your screen, especially if you've turned the text
+  size up in Settings). Confirm a few topics expand/collapse and read
+  sensibly. Also confirm the same Help screen opens from Settings.
 - [ ] **Bottom nav bar overlap.** On a phone with on-screen navigation,
   open "What to practise next" and scroll to the bottom, and open a
   bottom sheet (e.g. adding a note) — confirm nothing is hidden behind

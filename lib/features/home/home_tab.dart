@@ -9,6 +9,7 @@ import '../../services/scheduling_service.dart';
 import '../../widgets/action_row.dart';
 import '../../widgets/level_selector.dart';
 import '../bend_trainer/bend_trainer_screen.dart';
+import '../free_play/free_play_screen.dart';
 import '../practice/practice_mode_screen.dart';
 import '../settings/settings_screen.dart';
 import '../skill_tree/node_detail_screen.dart';
@@ -22,8 +23,8 @@ class HomeTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final suggestion = ref.watch(practiceSuggestionProvider);
-    final hasTrainer =
-        ref.watch(settingsProvider).level >= PlayerLevel.intermediate;
+    final level = ref.watch(settingsProvider).level;
+    final hasTrainer = level >= PlayerLevel.intermediate;
 
     return Scaffold(
       appBar: AppBar(
@@ -51,6 +52,13 @@ class HomeTab extends ConsumerWidget {
               title: 'Bend trainer',
               subtitle: 'Watch your pitch slide to the target',
               onTap: () => _open(context, const BendTrainerScreen()),
+            ),
+          if (level >= PlayerLevel.advanced)
+            ActionRow(
+              icon: Icons.graphic_eq,
+              title: 'Free play',
+              subtitle: 'Play anything and see it named',
+              onTap: () => _open(context, const FreePlayScreen()),
             ),
           ActionRow(
             icon: Icons.mic_none,

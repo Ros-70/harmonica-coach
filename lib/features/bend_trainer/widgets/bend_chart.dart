@@ -5,8 +5,8 @@ import '../../../data/harp/harp_config.dart';
 import '../../../services/pitch/test_scoring.dart';
 import '../bend_session.dart';
 
-/// The player's pitch over the last few seconds, sliding down from the
-/// plain note towards the target.
+/// The player's pitch over the last few seconds, between the plain note
+/// and the target: below it for a bend, above it for an overbend.
 class BendChart extends StatelessWidget {
   const BendChart({super.key, required this.session, required this.now});
 
@@ -21,8 +21,8 @@ class BendChart extends StatelessWidget {
     final target = session.target;
     return Semantics(
       label:
-          'Your pitch, sliding from plain ${target.holeLabel} down to the '
-          '${bendStepLabel(target.bendSemitones)} target',
+          'Your pitch, moving from plain ${target.holeLabel} to the target, '
+          '${target.label}',
       child: Card(
         margin: EdgeInsets.zero,
         child: Padding(
@@ -76,7 +76,10 @@ class _BendChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final targetCents = session.target.bendSemitones * 100;
-    final steps = [0.0, ...session.target.tone.bendStepsSemitones];
+    final steps = session.target.isOverbend
+        ? [session.target.bendSemitones, 0.0]
+        : [0.0, ...session.target.tone.bendStepsSemitones];
+    final highest = steps.first * 100;
     final lowest = steps.last * 100;
 
     final labels = [
@@ -85,7 +88,11 @@ class _BendChartPainter extends CustomPainter {
           textDirection: TextDirection.ltr,
           textScaler: textScaler,
           text: TextSpan(
-            text: step == 0 ? 'Plain' : bendStepLabel(step),
+            text: step == 0
+                ? 'Plain'
+                : step < 0
+                ? 'Target'
+                : bendStepLabel(step),
             style: TextStyle(
               fontFamily: 'Barlow',
               fontSize: 13,
@@ -103,8 +110,8 @@ class _BendChartPainter extends CustomPainter {
     final right = size.width - labelWidth - 10;
 
     double y(double centsBelowPlain) =>
-        (centsBelowPlain + _marginCents) /
-        (lowest + 2 * _marginCents) *
+        (centsBelowPlain - highest + _marginCents) /
+        (lowest - highest + 2 * _marginCents) *
         size.height;
 
     canvas.drawRRect(

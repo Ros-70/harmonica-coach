@@ -156,3 +156,15 @@ All notable changes to Harmonica Coach, in plain language.
   and a later sound, such as a message ping, froze the bend trainer until
   you tapped Stop. The app now keeps listening whatever else is playing,
   so it can also listen to a recording played on the same phone.
+
+## v1.2 — `releases/HarmonicaCoach-v1.2.apk`
+- **"Hear it"** in the bend trainer plays the target: the plain note, then
+  the bend. The app ignores its own sound while it plays.
+- **Overblows and overdraws** in the bend trainer (Advanced): seven new
+  targets that jump up instead of sliding down.
+- **Free play** (Advanced): play anything and see it named, including
+  bends, double stops, chords, octaves and splits, with the tongue block
+  that an octave needs, and a list of what you just played.
+- Chords are recognised on the phone by Basic Pitch, Spotify's free
+  listening model, combined with what a harp can physically play.
+- Five new Glossary entries, and Help for all of the above.

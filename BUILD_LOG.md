@@ -3,11 +3,12 @@
 Read this file first in any new or resumed session. It says where things
 stand, right now, in plain language.
 
-## Current version: v1.1.1 released (v1.1 plus a listening fix)
+## Current version: v1.2 released (Hear it, overbends, Free play)
 
-**In progress:** the owner-approved Intermediate/Advanced expansion. v1.1
-is built and waiting for the owner to try it on a real harp. v1.2 is next
-(see "Next").
+**In progress:** the owner-approved Intermediate/Advanced expansion. v1.3
+is next (see "Next"). v1.1, v1.1.1 and v1.2 are on the working branch only;
+the owner has not yet asked for them to be merged into `main`, nor said how
+the bend trainer behaves on their phone.
 
 ## Status
 v0.1 through v1.0 are all built, tested, and released. The v0.3 round
@@ -54,9 +55,9 @@ graphic tree view) remain explicitly out of scope, not started.
 
 ## Checks (all passing)
 - `flutter analyze` — no issues.
-- `flutter test` — all 394 tests pass: 385 that need no screen, and 9
-  widget tests (5 walk through the app, 4 cover the bend trainer and
-  switching the microphone off).
+- `flutter test` — all 419 tests pass: 407 that need no screen, and 12
+  widget tests (`widget_smoke`, `bend_trainer`, `advanced_level`; run each
+  through `scripts/run_flutter_tests.sh`).
   - **Known container quirk, not an app bug:** the headless
     `flutter_tester` engine reliably finishes every widget test but
     then hangs during its own process shutdown instead of exiting.
@@ -85,9 +86,7 @@ time and nothing is locked.
    https://claude.ai/artifact/At18v6eqmnzSkejR2BWvU8 (private to the
    owner). Still the reference for v1.2 and v1.3.
 2. ~~v1.1~~ — done.
-3. **v1.2** — Advanced: overblows, overdraws, chords, double stops,
-   octaves (Basic Pitch model, run on the phone), and technique names
-   such as "Octave 1B 4B (tongue block)".
+3. ~~v1.2~~ — done.
 4. **v1.3** — follow-a-tune, name-that-tune from the app's own library
    (about 10 public-domain tunes plus tabs the owner types in), and a
    tree-style progress view.
@@ -106,6 +105,42 @@ the next two sections): the widget-test shutdown hang is a container
 quirk, not a code bug; and Hive box writes hang forever if awaited
 inside a `testWidgets` body in this environment (also not an app bug —
 see below).
+
+## Built: v1.2 (Hear it, overblows and overdraws, Free play)
+**Chords.** `ChordDetector` runs Basic Pitch 0.4.0 (`assets/models/`, Apache
+2.0) through `flutter_litert`, in its own isolate, four times a second on
+the last two seconds. The model gives a likelihood per piano key; instead
+of trusting each key, it scores every shape a harp can play (1 to 4 holes
+in a row, or 2 holes with 2 or 3 covered) and takes the best. That raised
+three-hole chords from 13/16 to 16/16 on synthetic sounds.
+
+**Octaves.** The upper note hides in the lower one's overtones, so the
+model alone finds only about 70% (at 3% false alarms). Two real reeds are
+never exactly in tune, so shared overtones waver; one reed's don't.
+`_octaveIsSounding` combines the model with that wavering, weights fitted
+to 576 synthetic sounds with breath wobble, for about 99%. **These weights
+have never met a real harp. If the owner reports single notes shown as
+octaves, or octaves missed, start there.**
+
+**Free play.** `FreePlaySession` merges the quick pitch line (bends,
+overbends) with the slower chords: an early single-note guess is replaced,
+not listed, when a chord follows, and one hole ringing on after a chord is
+ignored.
+
+**Overbends.** `HarpNote.bendSemitones` is negative for them.
+`HoleTone.overbendSemitones` holds the size of the jump.
+
+**Hear it.** `demonstrationWav` makes the sound, `SoundPlayer` plays it.
+While it plays the trainer feeds silence to its session, because the
+microphone hears the phone.
+
+**New packages.** `flutter_litert` (Google's; replaces the older
+`tflite_flutter`; it can download models if told to, which we never do) and
+`audioplayers`. The APK grew from 60 to 85 MB; GitHub refuses files over
+100 MB, so watch this in v1.3.
+
+**Test sounds.** The owner has five MP3s: 1 and 2 bends, 3 plain notes, 4
+chords and octaves, 5 overblow on 6. All verified through the full engine.
 
 ## Fixed in v1.1.1: other sounds stopped the listening
 The `record` plugin's default asks Android for "audio focus": it stops

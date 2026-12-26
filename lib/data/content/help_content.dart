@@ -26,7 +26,8 @@ const List<HelpTopic> helpTopics = [
     body:
         'Only how much of the app you see. Beginner has the lessons, '
         'Practice mode and tests. Intermediate adds the live bend '
-        'trainer. Advanced adds a choice of listening method in Settings. '
+        'trainer. Advanced adds overblows and overdraws to the trainer, '
+        'Free play, and a choice of listening method. '
         'Each level keeps everything from the one before, nothing is '
         'locked, and switching never touches your progress. Change it on '
         'the Home screen or in Settings whenever you like.',
@@ -36,12 +37,25 @@ const List<HelpTopic> helpTopics = [
     body:
         'Switch to Intermediate or Advanced, then open Train and tap '
         '"Bend trainer." Pick a bend by tapping it on the harp picture, '
-        'tap "Start listening," and play the plain note. The line on the '
+        'tap "Hear it" to know what to aim for, then tap "Start '
+        'listening" and play the plain note. The line on the '
         'chart is your pitch: slide into the bend and it drops towards '
         'the highlighted band. Hold it there for one second and you\'ve '
         'landed it. The harp picture lights up the note you\'re really '
         'playing, so you can see at once if you\'ve caught the wrong '
         'hole. Nothing in the trainer is scored, recorded or saved.',
+  ),
+  HelpTopic(
+    title: 'What is Free play?',
+    body:
+        'Free play (Advanced) names whatever you play: a single note, a '
+        'bend, an overblow or overdraw, a double stop (two holes side by '
+        'side), a chord (three or four), or an octave. An octave or a '
+        'split has silent holes in the middle, which can only be done by '
+        'covering them with your tongue, so the app calls it a tongue '
+        'block. That is a deduction: it can\'t hear your tongue. Chords '
+        'take about half a second to be recognised, so hold them a moment. '
+        'Fast runs of notes may be missed.',
   ),
   HelpTopic(
     title: 'How do the lessons unlock?',

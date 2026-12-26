@@ -14,6 +14,7 @@ import '../services/notification_service.dart';
 import '../services/pitch/practice_engine.dart';
 import '../services/progress_repository.dart';
 import '../services/scheduling_service.dart';
+import '../services/sound_player.dart';
 
 const _uuid = Uuid();
 
@@ -36,6 +37,12 @@ final listeningServiceProvider = Provider<ListeningService>((ref) {
   final service = ListeningService();
   ref.onDispose(service.dispose);
   return service;
+});
+
+final soundPlayerProvider = Provider<SoundPlayer>((ref) {
+  final player = SoundPlayer();
+  ref.onDispose(player.dispose);
+  return player;
 });
 
 final practiceEngineProvider = Provider<PracticeEngine>(

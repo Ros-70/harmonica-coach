@@ -14,11 +14,17 @@ typedef _Advice = ({_Cue cue, HarpNote? heard});
 /// Follows one attempt at one bend. Pure logic with no sound or screen, so
 /// it can be tested on its own.
 class BendSession {
-  BendSession({required this.harp, required this.target})
-    : assert(target.isBend);
+  BendSession({
+    required this.harp,
+    required this.target,
+    this.includeOverbends = false,
+  }) : assert(!target.isPlain);
 
   final HarpConfig harp;
   final HarpNote target;
+
+  /// Whether overblows and overdraws can be named as what was played.
+  final bool includeOverbends;
 
   /// A bend held this long counts as landed.
   static const landedSeconds = 1.0;
@@ -56,7 +62,23 @@ class BendSession {
 
   bool get isOnTarget => _shown.cue == _Cue.onTarget;
 
-  String get advice => switch (_shown.cue) {
+  String get advice => target.isOverbend ? _overbendAdvice : _bendAdvice;
+
+  String get _overbendAdvice => switch (_shown.cue) {
+    _Cue.waiting =>
+      'Shape your mouth as if bending, then play '
+          '${target.holeLabel} gently.',
+    _Cue.wrongHole =>
+      'That sounds like ${_shown.heard!.label}. Aim for ${target.label}.',
+    _Cue.bendMore =>
+      "That's the plain note. Tighten the shape until it jumps up.",
+    _Cue.nearly => 'It jumped, but a little low. Raise it slightly.',
+    _Cue.onTarget =>
+      _landedThisHold ? 'Landed it!' : 'Right on it. Hold steady.',
+    _Cue.tooFar => 'It jumped, but a little high. Relax slightly.',
+  };
+
+  String get _bendAdvice => switch (_shown.cue) {
     _Cue.waiting => 'Play ${target.holeLabel}, then slide down to the line.',
     _Cue.wrongHole =>
       'That sounds like ${_shown.heard!.label}. Aim for ${target.holeLabel}.',
@@ -74,7 +96,11 @@ class BendSession {
 
     playing = hz == null
         ? null
-        : harp.nearestNote(hz, preferBreath: target.tone.breath);
+        : harp.nearestNote(
+            hz,
+            preferBreath: target.tone.breath,
+            includeOverbends: includeOverbends || target.isOverbend,
+          );
     centsFromTarget = fromTarget;
     points.add((
       timeSeconds: now,
@@ -106,6 +132,7 @@ class BendSession {
 
   _Cue _cueFor(double? fromTarget) {
     if (fromTarget == null) return _Cue.waiting;
+    if (target.isOverbend) return _overbendCueFor(fromTarget);
 
     // Outside what this hole can physically reach, it must be another hole.
     final belowPlain = target.bendSemitones * 100 - fromTarget;
@@ -115,6 +142,17 @@ class BendSession {
     if (fromTarget.abs() <= bendToleranceCents) return _Cue.onTarget;
     if (fromTarget < 0) return _Cue.tooFar;
     return fromTarget <= 70 ? _Cue.nearly : _Cue.bendMore;
+  }
+
+  /// An overbend jumps: the pitch is either at the plain note, near the
+  /// target, or it's something else.
+  _Cue _overbendCueFor(double fromTarget) {
+    if (fromTarget.abs() <= bendToleranceCents) return _Cue.onTarget;
+    if (fromTarget.abs() <= 65) {
+      return fromTarget < 0 ? _Cue.nearly : _Cue.tooFar;
+    }
+    final fromPlain = fromTarget - target.bendSemitones * 100;
+    return fromPlain.abs() <= 60 ? _Cue.bendMore : _Cue.wrongHole;
   }
 
   void _followCue(double now, _Advice wanted) {

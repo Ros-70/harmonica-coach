@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../data/harp/c_key_harp.dart';
 import '../../data/models/app_settings.dart';
 import '../../widgets/level_selector.dart';
+import '../../widgets/listening_method_picker.dart';
 import '../care_guide/care_guide_screen.dart';
 import '../help/help_screen.dart';
 
@@ -219,33 +220,7 @@ class SettingsScreen extends ConsumerWidget {
             if (settings.level >= PlayerLevel.advanced) ...[
               const Divider(),
               const _SectionHeader('Listening method'),
-              RadioGroup<PitchAlgorithm>(
-                groupValue: settings.pitchAlgorithm,
-                onChanged: (method) {
-                  if (method != null) notifier.setPitchAlgorithm(method);
-                },
-                child: const Column(
-                  children: [
-                    RadioListTile(
-                      title: Text('Hybrid (recommended)'),
-                      subtitle: Text(
-                        'Uses both methods below and settles any disagreement',
-                      ),
-                      value: PitchAlgorithm.hybrid,
-                    ),
-                    RadioListTile(
-                      title: Text('YIN'),
-                      subtitle: Text('Steady on long, held notes'),
-                      value: PitchAlgorithm.yin,
-                    ),
-                    RadioListTile(
-                      title: Text('MPM'),
-                      subtitle: Text('Quick to catch the start of a note'),
-                      value: PitchAlgorithm.mpm,
-                    ),
-                  ],
-                ),
-              ),
+              const ListeningMethodPicker(),
             ],
             const Divider(),
             const _SectionHeader('Help'),

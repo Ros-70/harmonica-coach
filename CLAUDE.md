@@ -80,6 +80,9 @@ beginner who doesn't know why.
   against hand-written published values, never against numbers derived
   from the app's own data. v1.0 shipped every bend target at half depth
   because app and tests shared one mistake (see BUILD_LOG.md).
+- The owner is learning harmonica and cannot bend yet, so never rely on
+  them to confirm bends, overblows or octaves by playing. Send test sounds
+  whose contents are known, checked through the app's own engine first.
 - Never use `ref` inside a widget's `dispose()`: Riverpod 3 throws, and
   whatever came after it never runs. That left the microphone on in v1.0.
   Cancel a stream subscription instead (pattern: `BendTrainerScreen`).
@@ -113,7 +116,8 @@ beginner who doesn't know why.
   second harp key doesn't need a rewrite, only a new config entry.
 - The listening engine (pitch detection → hole/breath/cents) is one engine,
   shared by every screen: `ListeningService` → `PitchAnalyzer` →
-  `PitchTracker` (YIN, MPM or Hybrid). Extend it; never open the
+  `PitchTracker` (YIN, MPM or Hybrid), with `ChordDetector` (Basic Pitch)
+  added only where a screen asks for chords. Extend it; never open the
   microphone anywhere else.
 - Player levels (`PlayerLevel`) only decide what is shown. Each includes
   everything below it and nothing is ever locked by level. Beginner keeps

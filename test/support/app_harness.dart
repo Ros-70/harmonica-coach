@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:harmonica_coach/core/hive_boxes.dart';
+import 'package:harmonica_coach/data/harp/harp_config.dart';
 import 'package:harmonica_coach/data/models/app_settings.dart';
 import 'package:harmonica_coach/data/models/content_item.dart';
 import 'package:harmonica_coach/data/models/progress_note.dart';
@@ -10,7 +11,9 @@ import 'package:harmonica_coach/data/models/skill_node_progress.dart';
 import 'package:harmonica_coach/data/models/test_attempt.dart';
 import 'package:harmonica_coach/hive_registrar.g.dart';
 import 'package:harmonica_coach/services/listening_service.dart';
+import 'package:harmonica_coach/services/pitch/chord_detector.dart';
 import 'package:harmonica_coach/services/pitch/pitch_analyzer.dart';
+import 'package:harmonica_coach/services/sound_player.dart';
 import 'package:hive_ce/hive.dart';
 
 late Directory _tempDir;
@@ -46,11 +49,19 @@ class FakeListeningService extends ListeningService {
   final bool permission;
   StreamController<List<PitchFrame>>? _frames;
   double _time = 0;
+  void Function(ChordReading reading)? _onChord;
+
+  void hearChord(List<HarpNote> notes) =>
+      _onChord!(ChordReading(timeSeconds: _time, notes: notes));
 
   bool get isListening => _frames?.hasListener ?? false;
 
   @override
-  Future<Stream<List<PitchFrame>>?> start(PitchAlgorithm algorithm) async {
+  Future<Stream<List<PitchFrame>>?> start(
+    PitchAlgorithm algorithm, {
+    void Function(ChordReading reading)? onChord,
+  }) async {
+    _onChord = onChord;
     if (!permission) return null;
     _time = 0;
     return (_frames = StreamController(sync: true)).stream;
@@ -67,4 +78,18 @@ class FakeListeningService extends ListeningService {
     }
     _frames!.add(frames);
   }
+}
+
+/// Remembers what was played instead of making a sound.
+class FakeSoundPlayer extends SoundPlayer {
+  final played = <Uint8List>[];
+
+  @override
+  Future<void> play(Uint8List wav) async => played.add(wav);
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> dispose() async {}
 }

@@ -29,6 +29,7 @@ class HoleTone {
     required this.breath,
     required this.frequencyHz,
     this.bendStepsSemitones = const [],
+    this.overbendSemitones,
   });
 
   final int hole;
@@ -40,6 +41,11 @@ class HoleTone {
   /// *is* a half step). Empty if this hole/breath has no standard bend.
   /// Bends always lower the pitch from its unbent value.
   final List<double> bendStepsSemitones;
+
+  /// How far *up* this note jumps when overblown (blow) or overdrawn
+  /// (draw), in semitones, or null if it has no useful overbend. It lands
+  /// one semitone above the hole's other note.
+  final double? overbendSemitones;
 
   /// A short label a beginner-facing screen can show, e.g. "Hole 2 draw".
   String get label => 'Hole $hole ${breath == Breath.blow ? "blow" : "draw"}';
@@ -54,23 +60,37 @@ String bendStepLabel(double semitones) => switch (semitones) {
   _ => '1½ step',
 };
 
-/// Anything a player can aim for: a plain note, or that note bent down by
-/// [bendSemitones].
+/// Anything a player can aim for: a plain note, that note bent down, or an
+/// overbend (overblow or overdraw), which jumps up instead.
 class HarpNote {
   const HarpNote(this.tone, [this.bendSemitones = 0]);
 
+  HarpNote.overbend(this.tone) : bendSemitones = -tone.overbendSemitones!;
+
   final HoleTone tone;
+
+  /// How far *below* the plain note this sounds. Negative for an overbend,
+  /// which sounds above it.
   final double bendSemitones;
 
   bool get isBend => bendSemitones > 0;
+  bool get isOverbend => bendSemitones < 0;
+  bool get isPlain => bendSemitones == 0;
   double get frequencyHz => tone.frequencyHz * math.pow(2, -bendSemitones / 12);
 
   /// e.g. "3 draw".
   String get holeLabel => '${tone.hole} ${tone.breath.name}';
 
-  /// e.g. "3 draw" or "3 draw, 1 step".
-  String get label =>
-      isBend ? '$holeLabel, ${bendStepLabel(bendSemitones)}' : holeLabel;
+  /// e.g. "3D", as in harmonica tab.
+  String get shortLabel =>
+      '${tone.hole}${tone.breath == Breath.blow ? 'B' : 'D'}';
+
+  /// e.g. "3 draw", "3 draw, 1 step" or "6 overblow".
+  String get label {
+    if (isBend) return '$holeLabel, ${bendStepLabel(bendSemitones)}';
+    if (isOverbend) return '${tone.hole} over${tone.breath.name}';
+    return holeLabel;
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -110,12 +130,21 @@ class HarpConfig {
 
   List<HarpNote> get bends => notes.where((n) => n.isBend).toList();
 
+  List<HarpNote> get overbends => [
+    for (final tone in tones)
+      if (tone.overbendSemitones != null) HarpNote.overbend(tone),
+  ];
+
   /// The note or bend closest to [frequencyHz]. Hole 2 draw and hole 3 blow
   /// are the same pitch, so [preferBreath] picks between them.
-  HarpNote nearestNote(double frequencyHz, {required Breath preferBreath}) {
+  HarpNote nearestNote(
+    double frequencyHz, {
+    required Breath preferBreath,
+    bool includeOverbends = false,
+  }) {
     double distance(HarpNote n) =>
         centsBetween(frequencyHz, n.frequencyHz).abs();
-    return notes.reduce((best, n) {
+    return [...notes, if (includeOverbends) ...overbends].reduce((best, n) {
       final difference = distance(n) - distance(best);
       if (difference.abs() < 0.01) {
         return n.tone.breath == preferBreath ? n : best;

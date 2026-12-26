@@ -13,9 +13,9 @@
   on a 10-hole diatonic harmonica, using a guided skill tree, hand-curated
   content, and a listening engine that hears what you play and gives objective
   feedback.
-- **Status:** v1.1.1 released (`releases/HarmonicaCoach-v1.1.1.apk`): three
-  levels, live bend trainer, faster listening, new look. v1.2 is next in
-  the approved expansion — see BUILD_LOG.md, "Next".
+- **Status:** v1.2 released (`releases/HarmonicaCoach-v1.2.apk`): "Hear
+  it", overblows and overdraws, and Free play with chords and octaves. v1.3
+  is next in the approved expansion — see BUILD_LOG.md, "Next".
 - **Date started:** 23 October 2026
 - **Last updated:** 26 December 2026
 
@@ -183,6 +183,12 @@
     `lib/features/home/home_tab.dart`; `lib/widgets/` (`HarpMap`,
     `LevelSelector`, `ActionRow`); `assets/fonts/` (Barlow, SIL Open Font
     License). No new packages.
+  - v1.2 additions: `lib/services/pitch/chord_detector.dart`,
+    `lib/services/reed_sound.dart`, `lib/services/sound_player.dart`,
+    `lib/features/free_play/`, `lib/widgets/listening_method_picker.dart`,
+    `assets/models/` (Basic Pitch, Apache 2.0). New packages:
+    `flutter_litert` 4.5.0 and `audioplayers` 6.8.1, both actively
+    maintained.
 
 ## 5. GitHub
 - **Repo URL:** github.com/Ros-70/harmonica-coach (private)
@@ -194,8 +200,7 @@
   app (it was only ever on the feature branch until then). A future
   session should keep developing on its own `ccr-*` working branch as
   usual, and merge to `main` again only if asked.
-- **Last commit summary:** v1.1 — levels, bend trainer, new listening
-  engine, new look
+- **Last commit summary:** v1.2 — Hear it, overbends, Free play
 - **Last commit date:** 26 December 2026
 
 ## 6. Testing
@@ -204,7 +209,7 @@
 - **Emulator/device used:** Pixel 4a emulator (Android 15, API 35); OnePlus 12
 - **What has been tested and works:**
   - `flutter analyze`: clean, no issues (through the v0.4+v1.0 update).
-  - Unit tests (384 as of v1.1, plus 9 widget tests): harp frequency→cents math and
+  - Unit tests (407 as of v1.2, plus 12 widget tests): harp frequency→cents math and
     nearest-tone lookup; the "what to practise next" suggestion rule,
     including its new adaptive cases; YouTube link/id parsing; 280+
     synthetic-signal single-note pitch-detection tests (all 20 notes,
@@ -300,6 +305,12 @@
 | 2026-12-26 | Bend trainer attempts are not saved or scored | Same split as Practice and Test mode: the trainer is rehearsal, the Bending test is the check. |
 | 2026-12-26 | Cents stay hidden in the trainer unless "Show technical reading" is on, though the sample screen showed them | Standing rule: technical readings are opt-in. |
 | 2026-12-26 | Live pitch and target use different colours, swapped for the Sky and Mint palettes | "What you play" must never look like "what you aim for", whichever accent is chosen. |
+| 2026-12-26 | The microphone never takes "audio focus" (`AudioInterruptionMode.none`) | The default stopped other apps' music and let a message ping freeze the trainer. |
+| 2026-12-26 | v1.2 started on the owner's "add the Hear it button in v1.2", without waiting for feedback on v1.1 | v1.2 was already an approved stage. Kept on the working branch; `main` untouched until asked. |
+| 2026-12-26 | Chords: Basic Pitch scored against playable harp shapes, not used key by key | Knowing the instrument fixes most of the model's mistakes and rules out impossible answers. |
+| 2026-12-26 | Octaves are decided with a "wavering overtones" test on top of the model | The model alone misses about three in ten. |
+| 2026-12-26 | Free play says "Tongue block" only for holes with silent ones between | It is the only way to play them. Anything else about the tongue can't be heard, so it isn't claimed. |
+| 2026-12-26 | `flutter_litert` over `tflite_flutter`; `audioplayers` over hand-written Android code | The first is Google's replacement for the second. Sound playback can't be tested here, so a widely used package is safer than new native code. |
 
 ## 8. Next session — start here
 - **Start with BUILD_LOG.md, "Next"** — it lists the approved stages

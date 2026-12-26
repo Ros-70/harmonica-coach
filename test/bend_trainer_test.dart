@@ -44,6 +44,11 @@ void main() {
     final mic = FakeListeningService();
     await openTrainer(tester, mic);
     expect(find.text('2 draw, ½ step'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('6 overblow'),
+      findsNothing,
+      reason: 'overbends are for the Advanced level',
+    );
 
     await tester.tap(find.bySemanticsLabel('3 draw, 1 step'));
     await tester.pump();

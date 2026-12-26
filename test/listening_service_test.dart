@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:harmonica_coach/services/listening_service.dart';
 import 'package:harmonica_coach/services/pitch/pitch_analyzer.dart';
 import 'package:record/record.dart';
 
+import 'support/reed_chord.dart';
 import 'support/synthetic_signal.dart';
 
 /// Stands in for the microphone and remembers whether it was switched off.
@@ -43,6 +45,52 @@ void main() {
 
     expect(heard.last.frequencyHz, closeTo(392, 1));
     await subscription.cancel();
+  });
+
+  test('a chord comes out of the second isolate', () async {
+    final microphone = _FakeMicrophone();
+    final service = ListeningService(openMicrophone: microphone.open);
+    final done = Completer<List<String>>();
+    final stream = await service.start(
+      PitchAlgorithm.hybrid,
+      onChord: (reading) {
+        if (reading.notes.length > 1 && !done.isCompleted) {
+          done.complete([for (final n in reading.notes) n.shortLabel]);
+        }
+      },
+    );
+    final subscription = stream!.listen((_) {});
+    // Holes 4 and 5 draw: D5 and F5.
+    microphone.controllers.single.add(
+      toPcm16(
+        generateReedChord([587.33, 698.46], seconds: 1, random: Random(1)),
+      ),
+    );
+    expect(await done.future.timeout(const Duration(seconds: 20)), [
+      '4D',
+      '5D',
+    ]);
+    await subscription.cancel();
+    expect(microphone.isOn(0), isFalse);
+  });
+
+  test('if the chord part cannot run, single notes still work', () async {
+    final microphone = _FakeMicrophone();
+    final service = ListeningService(
+      openMicrophone: microphone.open,
+      loadChordModel: () async => Uint8List.fromList([1, 2, 3]),
+    );
+    final stream = await service
+        .start(PitchAlgorithm.yin, onChord: (_) {})
+        .timeout(const Duration(seconds: 10));
+    expect(service.canHearChords, isFalse);
+
+    final heard = stream!.first;
+    microphone.controllers.single.add(
+      toPcm16(generateGlide(frequencyAt: (_) => 392, seconds: 0.2)),
+    );
+    expect((await heard).first.frequencyHz, closeTo(392, 2));
+    await service.stop();
   });
 
   test('cancelling the subscription switches the microphone off', () async {

@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmonica_coach/data/harp/c_key_harp.dart';
 import 'package:harmonica_coach/data/harp/harp_config.dart';
+import 'package:harmonica_coach/data/models/app_settings.dart';
 import 'package:harmonica_coach/features/bend_trainer/bend_session.dart';
 import 'package:harmonica_coach/services/pitch/pitch_analyzer.dart';
+import 'package:harmonica_coach/services/reed_sound.dart';
 
 HarpNote _note(int hole, Breath breath, [double bend = 0]) => HarpNote(
   cKeyHarp.tones.firstWhere((t) => t.hole == hole && t.breath == breath),
@@ -112,6 +114,74 @@ void main() {
     final blow = BendSession(harp: cKeyHarp, target: _note(8, Breath.blow, 1));
     _Player(blow).play(392, 0.2);
     expect(blow.playing, _note(3, Breath.blow));
+  });
+
+  group('overblow', () {
+    // 6 blow is G5 (783.99); its overblow is Bb5 (932.33).
+    setUp(() {
+      session = BendSession(
+        harp: cKeyHarp,
+        target: HarpNote.overbend(_note(6, Breath.blow).tone),
+      );
+      player = _Player(session);
+    });
+
+    test('jumping up and holding lands it', () {
+      player.play(783.99, 0.6);
+      expect(session.advice, startsWith("That's the plain note"));
+      player.play(932.33, 1.4);
+      expect(session.advice, 'Landed it!');
+      expect(session.timesLanded, 1);
+      expect(session.playing!.label, '6 overblow');
+    });
+
+    test('says whether the jump landed low or high', () {
+      player.play(905, 0.5);
+      expect(session.advice, contains('a little low'));
+      player.play(960, 0.5);
+      expect(session.advice, contains('a little high'));
+    });
+
+    test('names the draw note next door', () {
+      player.play(880, 0.5);
+      expect(session.advice, 'That sounds like 6 draw. Aim for 6 overblow.');
+    });
+  });
+
+  test('overbends land on their published pitches', () {
+    const published = {
+      '1 overblow': 311.13,
+      '4 overblow': 622.25,
+      '5 overblow': 739.99,
+      '6 overblow': 932.33,
+      '7 overdraw': 1108.73,
+      '9 overdraw': 1661.22,
+      '10 overdraw': 2217.46,
+    };
+    expect(cKeyHarp.overbends.map((n) => n.label), published.keys);
+    for (final note in cKeyHarp.overbends) {
+      expect(
+        centsBetween(note.frequencyHz, published[note.label]!),
+        closeTo(0, 0.1),
+      );
+      expect(
+        cKeyHarp.nearestNote(
+          published[note.label]!,
+          preferBreath: Breath.draw,
+          includeOverbends: true,
+        ),
+        note,
+      );
+    }
+  });
+
+  test('every "Hear it" sound would itself land its target', () {
+    for (final target in [...cKeyHarp.bends, ...cKeyHarp.overbends]) {
+      final session = BendSession(harp: cKeyHarp, target: target);
+      final sound = demonstrationWav(target).sublist(44);
+      PitchAnalyzer(PitchAlgorithm.hybrid).add(sound).forEach(session.add);
+      expect(session.timesLanded, 1, reason: target.label);
+    }
   });
 
   test('every bend is lit up by its published pitch', () {

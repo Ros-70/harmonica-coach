@@ -5,7 +5,7 @@ step by step — and, from Practice mode onward, actually listens to you
 play and tells you how close you are. Three levels, from complete
 beginner to a live trainer for bending notes.
 
-**Status:** v1.1.1. The release is `releases/HarmonicaCoach-v1.1.1.apk` — see
+**Status:** v1.2. The release is `releases/HarmonicaCoach-v1.2.apk` — see
 `releases/RELEASE_NOTES.md` for what's in it and a checklist for trying
 it on your phone.
 
@@ -30,7 +30,9 @@ it on your phone.
   Anatomy is complete.
 - **Bend trainer** (Intermediate and up): draws your pitch as a line
   sliding towards any draw or blow bend, live. The Bending topic's test
-  gives a score.
+  gives a score. "Hear it" plays what you are aiming for.
+- **Overblows, overdraws and Free play** (Advanced): Free play names
+  whatever you play, including double stops, chords and octaves.
 - Settings: harp key, light/dark/system theme, a pastel color palette,
   a text-size slider, and an optional daily reminder.
 - A detailed in-app Help screen (under More) covering every screen,

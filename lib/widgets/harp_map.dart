@@ -9,7 +9,8 @@ class HarpMap extends StatelessWidget {
   const HarpMap({
     super.key,
     required this.harp,
-    this.playing,
+    this.playing = const {},
+    this.showOverbends = false,
     this.target,
     this.onTap,
   });
@@ -17,7 +18,10 @@ class HarpMap extends StatelessWidget {
   final HarpConfig harp;
 
   /// Lit up as sounding now.
-  final HarpNote? playing;
+  final Set<HarpNote> playing;
+
+  /// Whether to include overblows (OB) and overdraws (OD).
+  final bool showOverbends;
 
   /// Outlined as the note to aim for.
   final HarpNote? target;
@@ -83,6 +87,11 @@ class HarpMap extends StatelessWidget {
       (t) => t.hole == hole && t.breath == breath,
     );
     if (row == 0) return HarpNote(tone);
+    // No hole has both a bend and an overbend on the same breath, so an
+    // overbend can use the place next to its plain note.
+    if (row == 1 && showOverbends && tone.overbendSemitones != null) {
+      return HarpNote.overbend(tone);
+    }
     if (row > tone.bendStepsSemitones.length) return null;
     return HarpNote(tone, tone.bendStepsSemitones[row - 1]);
   }
@@ -92,12 +101,14 @@ class HarpMap extends StatelessWidget {
 
     final colors = Theme.of(context).colorScheme;
     final liveColors = LiveColors.of(context);
-    final isPlaying = note == playing;
+    final isPlaying = playing.contains(note);
     final isTarget = note == target;
     final tap = onTap == null ? null : () => onTap!(note);
 
     final text = note.isBend
         ? bendStepLabel(note.bendSemitones).replaceAll(' step', '')
+        : note.isOverbend
+        ? (note.tone.breath == Breath.blow ? 'OB' : 'OD')
         : (note.tone.breath == Breath.blow ? 'B' : 'D');
 
     return Semantics(
@@ -117,13 +128,13 @@ class HarpMap extends StatelessWidget {
                 ? liveColors.live
                 : isTarget
                 ? colors.primaryContainer
-                : note.isBend
+                : !note.isPlain
                 ? null
                 : colors.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(7),
             border: isTarget
                 ? Border.all(color: colors.primary, width: 2)
-                : note.isBend && !isPlaying
+                : !note.isPlain && !isPlaying
                 ? Border.all(color: colors.outlineVariant)
                 : null,
           ),
@@ -138,6 +149,8 @@ class HarpMap extends StatelessWidget {
                     ? liveColors.onLive
                     : isTarget
                     ? colors.onPrimaryContainer
+                    : note.isOverbend
+                    ? colors.primary
                     : note.isBend
                     ? colors.onSurfaceVariant
                     : colors.onSurface,

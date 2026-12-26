@@ -103,6 +103,39 @@ const List<GlossaryEntry> glossaryEntries = [
         'switching to a different hole.',
   ),
   GlossaryEntry(
+    key: 'overblow',
+    term: 'Overblow and overdraw',
+    definition:
+        'Advanced notes that jump up in pitch instead of bending down: an '
+        'overblow while blowing (holes 1, 4, 5 and 6), an overdraw while '
+        'drawing (holes 7, 9 and 10). They fill the last gaps, so every '
+        'note can be played. Many harps need adjusting before they work.',
+  ),
+  GlossaryEntry(
+    key: 'double-stop',
+    term: 'Double stop',
+    definition: 'Two holes side by side, played at the same time.',
+  ),
+  GlossaryEntry(
+    key: 'chord',
+    term: 'Chord',
+    definition: 'Three or more holes played at the same time.',
+  ),
+  GlossaryEntry(
+    key: 'octave',
+    term: 'Octave',
+    definition:
+        'The same note low and high together, such as blowing holes 1 and '
+        '4. You cover the holes in between with your tongue.',
+  ),
+  GlossaryEntry(
+    key: 'split',
+    term: 'Split',
+    definition:
+        'Any two holes played together with the ones between covered by '
+        'your tongue. An octave is the most common kind.',
+  ),
+  GlossaryEntry(
     key: 'cents',
     term: 'Cents',
     definition:

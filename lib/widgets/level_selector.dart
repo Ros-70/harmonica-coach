@@ -74,8 +74,8 @@ class LevelSelector extends ConsumerWidget {
             PlayerLevel.intermediate =>
               'Everything in Beginner, plus the live bend trainer.',
             PlayerLevel.advanced =>
-              'Everything in Intermediate, plus a choice of listening method '
-                  'in Settings. Overblows, chords and octaves come next.',
+              'Everything in Intermediate, plus overblows and overdraws, and '
+                  'Free play, which names chords and octaves.',
           },
           style: theme.textTheme.bodyMedium?.copyWith(
             color: colors.onSurfaceVariant,

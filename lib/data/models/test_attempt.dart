@@ -109,8 +109,7 @@ class TestAttempt extends HiveObject {
     final heard = results.where((r) => r.heard).toList();
     if (heard.isEmpty) return 0;
     final averageAbsCents =
-        heard.map((r) => r.cents.abs()).reduce((a, b) => a + b) /
-        heard.length;
+        heard.map((r) => r.cents.abs()).reduce((a, b) => a + b) / heard.length;
     // Dead on pitch (0 cents off) scores 1.0; 60+ cents off on average
     // (further than "noticeably off" in Practice mode's own feedback
     // tiers) scores 0.0, with a straight line between.

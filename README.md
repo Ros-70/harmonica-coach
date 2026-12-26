@@ -2,10 +2,10 @@
 
 An offline-first Android app that teaches 10-hole diatonic harmonica
 step by step — and, from Practice mode onward, actually listens to you
-play and tells you how close you are.
+play and tells you how close you are. Three levels, from complete
+beginner to a live trainer for bending notes.
 
-**Status:** the full original plan (v0.1 through v1.0) is built. The
-release is `releases/HarmonicaCoach-v1.0.1.apk` — see
+**Status:** v1.1. The release is `releases/HarmonicaCoach-v1.1.apk` — see
 `releases/RELEASE_NOTES.md` for what's in it and a checklist for trying
 it on your phone.
 
@@ -28,12 +28,13 @@ it on your phone.
 - **Test mode:** a short, scored sequence of 5 notes per topic, saved so
   you can see your progress over time — unlocked once Orientation &
   Anatomy is complete.
-- **Bend-accuracy detection:** the Bending topic's test measures how
-  close you get to a real bend target, not just a plain note.
+- **Bend trainer** (Intermediate and up): draws your pitch as a line
+  sliding towards any draw or blow bend, live. The Bending topic's test
+  gives a score.
 - Settings: harp key, light/dark/system theme, a pastel color palette,
   a text-size slider, and an optional daily reminder.
-- A detailed in-app Help screen (Home app bar, and Settings) covering
-  every screen, Practice vs. Test mode, permissions, and troubleshooting.
+- A detailed in-app Help screen (under More) covering every screen,
+  permissions, and troubleshooting.
 
 ## The adaptive suggestion rule
 Before you've taken any test, the home screen's "what to practise next"

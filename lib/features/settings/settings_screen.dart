@@ -5,6 +5,7 @@ import '../../app/color_palettes.dart';
 import '../../app/providers.dart';
 import '../../data/harp/c_key_harp.dart';
 import '../../data/models/app_settings.dart';
+import '../../widgets/level_selector.dart';
 import '../care_guide/care_guide_screen.dart';
 import '../help/help_screen.dart';
 
@@ -23,6 +24,12 @@ class SettingsScreen extends ConsumerWidget {
         top: false,
         child: ListView(
           children: [
+            const _SectionHeader('Level'),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: LevelSelector(),
+            ),
+            const Divider(),
             const _SectionHeader('Harmonica'),
             ListTile(
               title: const Text('Harp key'),
@@ -209,6 +216,37 @@ class SettingsScreen extends ConsumerWidget {
               value: settings.showTechnicalFeedback,
               onChanged: notifier.setShowTechnicalFeedback,
             ),
+            if (settings.level >= PlayerLevel.advanced) ...[
+              const Divider(),
+              const _SectionHeader('Listening method'),
+              RadioGroup<PitchAlgorithm>(
+                groupValue: settings.pitchAlgorithm,
+                onChanged: (method) {
+                  if (method != null) notifier.setPitchAlgorithm(method);
+                },
+                child: const Column(
+                  children: [
+                    RadioListTile(
+                      title: Text('Hybrid (recommended)'),
+                      subtitle: Text(
+                        'Uses both methods below and settles any disagreement',
+                      ),
+                      value: PitchAlgorithm.hybrid,
+                    ),
+                    RadioListTile(
+                      title: Text('YIN'),
+                      subtitle: Text('Steady on long, held notes'),
+                      value: PitchAlgorithm.yin,
+                    ),
+                    RadioListTile(
+                      title: Text('MPM'),
+                      subtitle: Text('Quick to catch the start of a note'),
+                      value: PitchAlgorithm.mpm,
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const Divider(),
             const _SectionHeader('Help'),
             ListTile(
@@ -217,9 +255,8 @@ class SettingsScreen extends ConsumerWidget {
                 'How each screen and mode works, permissions, troubleshooting',
               ),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const HelpScreen())),
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const HelpScreen())),
             ),
           ],
         ),

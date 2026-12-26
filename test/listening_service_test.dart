@@ -59,10 +59,8 @@ void main() {
     final microphone = _FakeMicrophone();
     final service = ListeningService(openMicrophone: microphone.open);
     var firstEnded = false;
-    (await service.start(PitchAlgorithm.yin))!.listen(
-      (_) {},
-      onDone: () => firstEnded = true,
-    );
+    (await service.start(PitchAlgorithm.yin))!
+        .listen((_) {}, onDone: () => firstEnded = true);
     await service.start(PitchAlgorithm.mpm);
     await Future<void>.delayed(Duration.zero);
 

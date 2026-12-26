@@ -54,16 +54,19 @@ void main() {
     expect(configured.length, _bends.length);
   });
 
-  test('the deepest bend stops a semitone above the other note in the hole', () {
-    // How a Richter harp physically works, independent of our data.
-    for (final tone in cKeyHarp.tones.where((t) => t.isBendable)) {
-      final other = cKeyHarp.tones.firstWhere(
-        (t) => t.hole == tone.hole && t.breath != tone.breath,
-      );
-      final gap = centsBetween(tone.frequencyHz, other.frequencyHz) / 100;
-      expect(tone.bendStepsSemitones.last, closeTo(gap - 1, 0.01));
-    }
-  });
+  test(
+    'the deepest bend stops a semitone above the other note in the hole',
+    () {
+      // How a Richter harp physically works, independent of our data.
+      for (final tone in cKeyHarp.tones.where((t) => t.isBendable)) {
+        final other = cKeyHarp.tones.firstWhere(
+          (t) => t.hole == tone.hole && t.breath != tone.breath,
+        );
+        final gap = centsBetween(tone.frequencyHz, other.frequencyHz) / 100;
+        expect(tone.bendStepsSemitones.last, closeTo(gap - 1, 0.01));
+      }
+    },
+  );
 
   for (final b in _bends) {
     final tone = _tone(b.hole, b.breath);

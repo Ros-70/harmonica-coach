@@ -80,104 +80,116 @@ void main() {
       final suggestion = suggestNextPractice(all);
 
       expect(suggestion, isNotNull);
-      expect(suggestion!.message, contains('completed every node'));
+      expect(suggestion!.message, contains('completed every topic'));
     });
   });
 
-  group('suggestNextPractice — adaptive rule (v0.4, once test history exists)', () {
-    test('an unlocked node with a weak recent score outranks a never-tested earlier node', () {
-      final all = [
-        _progress('orientation', SkillNodeStatus.completed),
-        _progress('clean-single-notes', SkillNodeStatus.inProgress),
-        _progress('simple-melodies', SkillNodeStatus.available),
-        _progress('tongue-blocking', SkillNodeStatus.locked),
-        _progress('bending', SkillNodeStatus.locked),
-        _progress('positions-improvisation', SkillNodeStatus.locked),
-      ];
-      // clean-single-notes scored a perfect 100 just now; simple-melodies
-      // has never been tested, so it should still win (due score 100 for
-      // "never tested" beats a freshly-aced node's due score near 0).
-      final attempts = [_attempt('clean-single-notes', 100)];
+  group(
+    'suggestNextPractice — adaptive rule (v0.4, once test history exists)',
+    () {
+      test('an unlocked node with a weak recent score outranks a never-tested earlier node', () {
+        final all = [
+          _progress('orientation', SkillNodeStatus.completed),
+          _progress('clean-single-notes', SkillNodeStatus.inProgress),
+          _progress('simple-melodies', SkillNodeStatus.available),
+          _progress('tongue-blocking', SkillNodeStatus.locked),
+          _progress('bending', SkillNodeStatus.locked),
+          _progress('positions-improvisation', SkillNodeStatus.locked),
+        ];
+        // clean-single-notes scored a perfect 100 just now; simple-melodies
+        // has never been tested, so it should still win (due score 100 for
+        // "never tested" beats a freshly-aced node's due score near 0).
+        final attempts = [_attempt('clean-single-notes', 100)];
 
-      final suggestion = suggestNextPractice(all, allTestAttempts: attempts);
+        final suggestion = suggestNextPractice(all, allTestAttempts: attempts);
 
-      expect(suggestion!.nodeId, 'simple-melodies');
-    });
+        expect(suggestion!.nodeId, 'simple-melodies');
+      });
 
-    test('a stale good score becomes more due than a very recent good score', () {
-      final all = [
-        _progress('orientation', SkillNodeStatus.completed),
-        _progress('clean-single-notes', SkillNodeStatus.available),
-        _progress('simple-melodies', SkillNodeStatus.available),
-        _progress('tongue-blocking', SkillNodeStatus.locked),
-        _progress('bending', SkillNodeStatus.locked),
-        _progress('positions-improvisation', SkillNodeStatus.locked),
-      ];
-      final attempts = [
-        _attempt(
-          'clean-single-notes',
-          100,
-          timestamp: DateTime.now().subtract(const Duration(days: 30)),
-        ),
-        _attempt('simple-melodies', 100, timestamp: DateTime.now()),
-      ];
+      test(
+        'a stale good score becomes more due than a very recent good score',
+        () {
+          final all = [
+            _progress('orientation', SkillNodeStatus.completed),
+            _progress('clean-single-notes', SkillNodeStatus.available),
+            _progress('simple-melodies', SkillNodeStatus.available),
+            _progress('tongue-blocking', SkillNodeStatus.locked),
+            _progress('bending', SkillNodeStatus.locked),
+            _progress('positions-improvisation', SkillNodeStatus.locked),
+          ];
+          final attempts = [
+            _attempt(
+              'clean-single-notes',
+              100,
+              timestamp: DateTime.now().subtract(const Duration(days: 30)),
+            ),
+            _attempt('simple-melodies', 100, timestamp: DateTime.now()),
+          ];
 
-      final suggestion = suggestNextPractice(all, allTestAttempts: attempts);
+          final suggestion = suggestNextPractice(
+            all,
+            allTestAttempts: attempts,
+          );
 
-      expect(suggestion!.nodeId, 'clean-single-notes');
-    });
-
-    test('ignores v1.0 bending tests, whose targets were wrong', () {
-      final all = [
-        for (final n in skillNodes)
-          _progress(
-            n.id,
-            n.id == 'bending' || n.id == 'positions-improvisation'
-                ? SkillNodeStatus.available
-                : SkillNodeStatus.completed,
-          ),
-      ];
-      TestAttempt bendTest(int version) => TestAttempt(
-        id: 'v$version',
-        nodeId: 'bending',
-        timestamp: DateTime.now(),
-        scoringVersion: version,
-        results: [
-          TestNoteResult(
-            hole: 3,
-            breath: 'draw',
-            bendSemitones: 1,
-            heard: true,
-            cents: 90,
-            correct: false,
-          ),
-        ],
+          expect(suggestion!.nodeId, 'clean-single-notes');
+        },
       );
 
-      final old = suggestNextPractice(all, allTestAttempts: [bendTest(1)]);
-      expect(old!.message, isNot(contains('needed the most work')));
+      test('ignores v1.0 bending tests, whose targets were wrong', () {
+        final all = [
+          for (final n in skillNodes)
+            _progress(
+              n.id,
+              n.id == 'bending' || n.id == 'positions-improvisation'
+                  ? SkillNodeStatus.available
+                  : SkillNodeStatus.completed,
+            ),
+        ];
+        TestAttempt bendTest(int version) => TestAttempt(
+          id: 'v$version',
+          nodeId: 'bending',
+          timestamp: DateTime.now(),
+          scoringVersion: version,
+          results: [
+            TestNoteResult(
+              hole: 3,
+              breath: 'draw',
+              bendSemitones: 1,
+              heard: true,
+              cents: 90,
+              correct: false,
+            ),
+          ],
+        );
 
-      final current = suggestNextPractice(
-        all.where((p) => p.nodeId != 'positions-improvisation').toList(),
-        allTestAttempts: [bendTest(currentTestScoringVersion)],
-      );
-      expect(current!.message, contains('hole 3 draw (the bend)'));
-    });
+        final old = suggestNextPractice(all, allTestAttempts: [bendTest(1)]);
+        expect(old!.message, isNot(contains('needed the most work')));
 
-    test('names the weakest missed note from the latest attempt', () {
-      final all = [
-        _progress('orientation', SkillNodeStatus.completed),
-        _progress('clean-single-notes', SkillNodeStatus.available),
-        _progress('simple-melodies', SkillNodeStatus.locked),
-        _progress('tongue-blocking', SkillNodeStatus.locked),
-        _progress('bending', SkillNodeStatus.locked),
-        _progress('positions-improvisation', SkillNodeStatus.locked),
-      ];
-      final attempts = [_attempt('clean-single-notes', 80, withMiss: true)];
+        final current = suggestNextPractice(
+          all.where((p) => p.nodeId != 'positions-improvisation').toList(),
+          allTestAttempts: [bendTest(currentTestScoringVersion)],
+        );
+        expect(
+          current!.message,
+          contains('hole 3 draw, bent ½ step, needed the most work'),
+        );
+      });
 
-      final suggestion = suggestNextPractice(all, allTestAttempts: attempts);
+      test('names the weakest missed note from the latest attempt', () {
+        final all = [
+          _progress('orientation', SkillNodeStatus.completed),
+          _progress('clean-single-notes', SkillNodeStatus.available),
+          _progress('simple-melodies', SkillNodeStatus.locked),
+          _progress('tongue-blocking', SkillNodeStatus.locked),
+          _progress('bending', SkillNodeStatus.locked),
+          _progress('positions-improvisation', SkillNodeStatus.locked),
+        ];
+        final attempts = [_attempt('clean-single-notes', 80, withMiss: true)];
 
-      expect(suggestion!.message, contains('hole 1 blow'));
-    });
-  });
+        final suggestion = suggestNextPractice(all, allTestAttempts: attempts);
+
+        expect(suggestion!.message, contains('hole 1 blow'));
+      });
+    },
+  );
 }

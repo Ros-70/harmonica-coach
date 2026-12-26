@@ -13,12 +13,9 @@
   on a 10-hole diatonic harmonica, using a guided skill tree, hand-curated
   content, and a listening engine that hears what you play and gives objective
   feedback.
-- **Status:** v1.0.1 released (`releases/HarmonicaCoach-v1.0.1.apk`), a
-  fix to the bending targets. An Intermediate/Advanced expansion is
-  approved and under way — see BUILD_LOG.md, "Next". Before that: the
-  full original plan (v0.1 through v1.0) is now built, across v0.1-v0.3
-  as one development and v0.4+v1.0 as a second. Only v2.x items (out of
-  scope per the build brief) remain unbuilt.
+- **Status:** v1.1 released (`releases/HarmonicaCoach-v1.1.apk`): three
+  levels, live bend trainer, faster listening, new look. v1.2 is next in
+  the approved expansion — see BUILD_LOG.md, "Next".
 - **Date started:** 23 October 2026
 - **Last updated:** 26 December 2026
 
@@ -141,7 +138,8 @@
   - `lib/services/pitch/practice_engine.dart` — ties the detector,
     `HarpConfig.nearestTone`, and `feedback_tiers.dart`'s plain-language
     text together into one `PracticeReading` the UI can show.
-  - `lib/services/audio_capture_service.dart` — wraps the `record`
+  - *(Replaced in v1.1 by `lib/services/listening_service.dart`, below.)*
+    `lib/services/audio_capture_service.dart` — wrapped the `record`
     package into a stream of normalised sample windows.
   - `lib/features/practice/practice_mode_screen.dart` — the Practice
     tab; ungraded, available any time, no lock.
@@ -178,6 +176,13 @@
     of the shipped app — read at build time by `flutter_launcher_icons`
     only); `lib/data/content/help_content.dart` +
     `lib/features/help/help_screen.dart` (the Help screen's 15 topics).
+  - v1.1 additions: `lib/services/listening_service.dart` (microphone and
+    background analysis); `lib/services/pitch/` gains `pitch_detector`,
+    `mpm_pitch_detector`, `pitch_tracker` and `pitch_analyzer`;
+    `lib/features/bend_trainer/`, `train/` and `more/`;
+    `lib/features/home/home_tab.dart`; `lib/widgets/` (`HarpMap`,
+    `LevelSelector`, `ActionRow`); `assets/fonts/` (Barlow, SIL Open Font
+    License). No new packages.
 
 ## 5. GitHub
 - **Repo URL:** github.com/Ros-70/harmonica-coach (private)
@@ -189,7 +194,8 @@
   app (it was only ever on the feature branch until then). A future
   session should keep developing on its own `ccr-*` working branch as
   usual, and merge to `main` again only if asked.
-- **Last commit summary:** v1.0.1 — correct bend targets and bend scoring
+- **Last commit summary:** v1.1 — levels, bend trainer, new listening
+  engine, new look
 - **Last commit date:** 26 December 2026
 
 ## 6. Testing
@@ -198,7 +204,7 @@
 - **Emulator/device used:** Pixel 4a emulator (Android 15, API 35); OnePlus 12
 - **What has been tested and works:**
   - `flutter analyze`: clean, no issues (through the v0.4+v1.0 update).
-  - Unit tests (353 as of v1.0.1): harp frequency→cents math and
+  - Unit tests (384 as of v1.1, plus 9 widget tests): harp frequency→cents math and
     nearest-tone lookup; the "what to practise next" suggestion rule,
     including its new adaptive cases; YouTube link/id parsing; 280+
     synthetic-signal single-note pitch-detection tests (all 20 notes,
@@ -288,6 +294,12 @@
 | 2026-12-26 | v1.0 bending results are kept but marked "Not counted" (`TestAttempt.scoringVersion`) | They were measured against wrong targets, but deleting the owner's history without asking would be worse. |
 | 2026-12-26 | Owner approved a staged expansion: Beginner = today's app; Intermediate = bend trainer, follow-a-tune, progress tree; Advanced = overblows/overdraws, chords, technique names, name-that-tune, algorithm choice. C harp only | Staged so the owner can try each part on a real harp, which cannot be tested in the cloud. |
 | 2026-12-26 | Flutter pinned to 3.47.7 in `scripts/setup_toolchain.sh` | A bug-fix release should not also change the framework underneath it. |
+| 2026-12-26 | The new look applies at every level, in light and dark; the default stays "match system" | One app should look like one app. The owner was asked and went ahead without objecting; their light/dark setting and palettes still decide. |
+| 2026-12-26 | Train opens Practice mode directly for Beginner, and a short menu from Intermediate up | A menu with one entry would only slow a beginner down. |
+| 2026-12-26 | The YIN/MPM/Hybrid choice is shown only at Advanced; everyone else gets Hybrid | A beginner can't judge the difference and shouldn't have to. |
+| 2026-12-26 | Bend trainer attempts are not saved or scored | Same split as Practice and Test mode: the trainer is rehearsal, the Bending test is the check. |
+| 2026-12-26 | Cents stay hidden in the trainer unless "Show technical reading" is on, though the sample screen showed them | Standing rule: technical readings are opt-in. |
+| 2026-12-26 | Live pitch and target use different colours, swapped for the Sky and Mint palettes | "What you play" must never look like "what you aim for", whichever accent is chosen. |
 
 ## 8. Next session — start here
 - **Start with BUILD_LOG.md, "Next"** — it lists the approved stages

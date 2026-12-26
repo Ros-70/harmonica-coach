@@ -21,7 +21,7 @@ class VideoLibraryScreen extends ConsumerWidget {
         child: items.isEmpty
             ? const Center(
                 child: Text(
-                  'No videos filed yet. Add one from any skill-tree node\'s page.',
+                  'No videos filed yet. Add one from any lesson\'s page.',
                 ),
               )
             : ListView.builder(

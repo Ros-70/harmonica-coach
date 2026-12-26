@@ -3,11 +3,11 @@
 Read this file first in any new or resumed session. It says where things
 stand, right now, in plain language.
 
-## Current version: v1.0.1 released (bending fix)
+## Current version: v1.1 released (levels, bend trainer, new look)
 
-**In progress:** the owner approved an Intermediate/Advanced expansion
-(see "Next"). v1.0.1 is its first stage; sample screens come next and
-need the owner's approval before they are built.
+**In progress:** the owner-approved Intermediate/Advanced expansion. v1.1
+is built and waiting for the owner to try it on a real harp. v1.2 is next
+(see "Next").
 
 ## Status
 v0.1 through v1.0 are all built, tested, and released. The v0.3 round
@@ -54,13 +54,9 @@ graphic tree view) remain explicitly out of scope, not started.
 
 ## Checks (all passing)
 - `flutter analyze` — no issues.
-- `flutter test` — all tests pass: 353 pure-Dart tests (harp
-  frequency/cents math, scheduling rule — including the new adaptive
-  cases, YouTube link parsing, test-mode scoring, 280+ synthetic-signal
-  single-note pitch-detection tests, and 27 new bend-detection tests
-  covering every standard bend target clean and with noise) + 5 widget
-  tests (the Help screen's own smoke test, added in the polish round
-  below, makes it 5 rather than 4).
+- `flutter test` — all 393 tests pass: 384 that need no screen, and 9
+  widget tests (5 walk through the app, 4 cover the bend trainer and
+  switching the microphone off).
   - **Known container quirk, not an app bug:** the headless
     `flutter_tester` engine reliably finishes every widget test but
     then hangs during its own process shutdown instead of exiting.
@@ -85,12 +81,10 @@ real release is v0.3, not a v0.2 fallback.
 ## Next (approved by the owner, C harp only)
 Current features stay as the Beginner level; levels can be switched any
 time and nothing is locked.
-1. **Sample screens** for the new look: drawn, waiting for the owner's
-   approval — https://claude.ai/artifact/At18v6eqmnzSkejR2BWvU8 (private
-   to the owner). Do not build v1.1's screens before they approve.
-2. **v1.1** — faster engine (YIN, MPM and a Hybrid of both; overlapping
-   windows, off the UI thread), level selector, new look, live bend
-   trainer (Intermediate).
+1. ~~Sample screens~~ — approved, see
+   https://claude.ai/artifact/At18v6eqmnzSkejR2BWvU8 (private to the
+   owner). Still the reference for v1.2 and v1.3.
+2. ~~v1.1~~ — done.
 3. **v1.2** — Advanced: overblows, overdraws, chords, double stops,
    octaves (Basic Pitch model, run on the phone), and technique names
    such as "Octave 1B 4B (tongue block)".
@@ -112,6 +106,39 @@ the next two sections): the widget-test shutdown hang is a container
 quirk, not a code bug; and Hive box writes hang forever if awaited
 inside a `testWidgets` body in this environment (also not an app bug —
 see below).
+
+## Built: v1.1 (levels, listening engine, bend trainer, new look)
+**Listening engine.** `ListeningService` opens the microphone and runs the
+analysis in an isolate (a separate thread). `PitchAnalyzer` cuts the sound
+into half-overlapping 2048-sample windows and gives one `PitchFrame` every
+23 ms, timed by the sound itself. `PitchTracker` runs YIN, MPM or Hybrid
+and takes the middle of the last three readings so one bad reading is
+never shown. Hybrid blends the two when they agree within 35 cents;
+otherwise it drops anything a C harp can't play and prefers whichever
+continues the previous note. Cancelling the frame stream switches the
+microphone off, and so does sending the app to the background.
+
+**Recorder buffer.** Phones refuse buffers below their own minimum, so it
+tries 4096 bytes, then 8192, then the plugin's default. Not yet tried on a
+real phone: if the trainer's line arrives in jerks, look here first.
+
+**Bend trainer.** `BendSession` holds all the logic (advice, hold time,
+landings) without sound or screen. Advice must be true for 0.3 s before it
+is shown; the owner reported flickering text in v0.3. `HarpMap` draws the
+harp and is meant to be reused in v1.2, where overblows and overdraws go
+in the empty cells next to the plain notes.
+
+**Fixed on the way.** (1) `TestModeScreen.dispose` used `ref`, which
+Riverpod 3 forbids there, so it threw and never stopped the microphone.
+Never use `ref` in `dispose`; cancel a stream subscription instead. (2)
+`SettingsNotifier` saved before updating `state`, so a second quick change
+was built on old settings. (3) A lesson-page row overflowed at large text.
+
+**Checks.** 393 tests. All three methods name all 38 pitches of a C harp
+(hand-written published frequencies) in three timbres with breath noise,
+and follow a 1½ step bend within 25 cents. Screens were rendered and
+looked at in light, dark, and on a small phone at the largest text size.
+Never tested with a real harmonica or a real phone.
 
 ## Fixed in v1.0.1: every bend target was half its real depth
 **Root cause:** `bendStepsSemitones` held 0.5/1.0/1.5 — fractions of a

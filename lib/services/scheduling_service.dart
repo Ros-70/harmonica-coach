@@ -1,4 +1,5 @@
 import '../data/content/skill_nodes_content.dart';
+import '../data/harp/harp_config.dart';
 import '../data/models/skill_node_progress.dart';
 import '../data/models/test_attempt.dart';
 
@@ -12,11 +13,15 @@ class PracticeSuggestion {
     required this.nodeId,
     required this.title,
     required this.message,
+    this.weakestBend,
   });
 
   final String nodeId;
   final String title;
   final String message;
+
+  /// The bend that went worst in the last test, if a bend did.
+  final TestNoteResult? weakestBend;
 }
 
 /// v0.1-v0.3's rule, and still what's used until test history exists
@@ -48,7 +53,8 @@ PracticeSuggestion? suggestNextPractice(
   final candidates = <SkillNodeDef>[];
   for (final node in ordered) {
     final status = byId[node.id]?.status ?? SkillNodeStatus.locked;
-    if (status == SkillNodeStatus.locked) break; // nothing after this is reachable yet
+    // Nothing after a locked topic is reachable yet.
+    if (status == SkillNodeStatus.locked) break;
     if (status == SkillNodeStatus.completed) continue;
     candidates.add(node);
   }
@@ -57,11 +63,11 @@ PracticeSuggestion? suggestNextPractice(
     // Every node completed.
     return const PracticeSuggestion(
       nodeId: 'positions-improvisation',
-      title: 'All nodes complete',
+      title: 'All topics complete',
       message:
-          "You've completed every node — nice work. Keep sharpening bending "
+          "You've completed every topic — nice work. Keep sharpening bending "
           'accuracy and positions/improvisation, or revisit your notes for '
-          'whichever node felt hardest.',
+          'whichever topic felt hardest.',
     );
   }
 
@@ -110,30 +116,34 @@ PracticeSuggestion _suggestionFor(
   SkillNodeStatus status,
   TestAttempt? latestAttempt,
 ) {
-  final weakestNote = latestAttempt == null
-      ? null
-      : _weakestNoteLabel(latestAttempt);
+  final weakest = latestAttempt == null ? null : _weakestNote(latestAttempt);
 
   final String message;
-  if (weakestNote != null) {
+  if (weakest != null) {
     message =
         'Keep going with "${node.title}" — in your last test, '
-        '$weakestNote needed the most work.';
+        '${_label(weakest)} needed the most work.';
   } else if (status == SkillNodeStatus.inProgress) {
     message =
         'Keep going with "${node.title}" — you have notes logged but '
         "haven't marked it complete yet.";
   } else {
-    message = 'Next up: "${node.title}". Open it to read the lesson and get started.';
+    message =
+        'Next up: "${node.title}". Open it to read the lesson and get started.';
   }
 
-  return PracticeSuggestion(nodeId: node.id, title: node.title, message: message);
+  return PracticeSuggestion(
+    nodeId: node.id,
+    title: node.title,
+    message: message,
+    weakestBend: weakest != null && weakest.isBend ? weakest : null,
+  );
 }
 
 /// The single weakest missed target from [attempt], for a concrete nudge
 /// — "not heard at all" ranks worse than "heard, but off pitch", and
 /// among those heard, the one furthest off pitch is named.
-String? _weakestNoteLabel(TestAttempt attempt) {
+TestNoteResult? _weakestNote(TestAttempt attempt) {
   final incorrect = attempt.results.where((r) => !r.correct).toList();
   if (incorrect.isEmpty) return null;
 
@@ -142,9 +152,9 @@ String? _weakestNoteLabel(TestAttempt attempt) {
     return b.cents.abs().compareTo(a.cents.abs());
   });
 
-  final weakest = incorrect.first;
-  final breathLabel = weakest.breath == 'blow' ? 'blow' : 'draw';
-  return weakest.isBend
-      ? 'hole ${weakest.hole} $breathLabel (the bend)'
-      : 'hole ${weakest.hole} $breathLabel';
+  return incorrect.first;
 }
+
+String _label(TestNoteResult note) => note.isBend
+    ? 'hole ${note.hole} ${note.breath}, bent ${bendStepLabel(note.bendSemitones)},'
+    : 'hole ${note.hole} ${note.breath}';

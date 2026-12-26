@@ -95,8 +95,7 @@ TestNoteResult _scoreBend(TestTarget target, List<double> centsSamples) {
     heard: true,
     cents: ([...best]..sort())[best.length ~/ 2],
     correct:
-        best.length == bendHoldReadings &&
-        _missBy(best) <= bendToleranceCents,
+        best.length == bendHoldReadings && _missBy(best) <= bendToleranceCents,
   );
 }
 

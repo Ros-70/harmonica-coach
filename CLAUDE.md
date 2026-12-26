@@ -80,6 +80,9 @@ beginner who doesn't know why.
   against hand-written published values, never against numbers derived
   from the app's own data. v1.0 shipped every bend target at half depth
   because app and tests shared one mistake (see BUILD_LOG.md).
+- Never use `ref` inside a widget's `dispose()`: Riverpod 3 throws, and
+  whatever came after it never runs. That left the microphone on in v1.0.
+  Cancel a stream subscription instead (pattern: `BendTrainerScreen`).
 - If you ever change `namespace` or `applicationId` in
   `android/app/build.gradle.kts`: also move every Kotlin/Java source file
   under `android/app/src/main/kotlin/` (or `java/`) to match, and update
@@ -97,7 +100,7 @@ beginner who doesn't know why.
   exists at `android/app/sideload-keystore.jks`, keep using it — do not
   regenerate it. It's only safe to commit because this repo is private.
 
-## Architecture (as built in v0.1–v0.3)
+## Architecture
 - State management: **Riverpod**.
 - Local storage: **Hive** (`hive_ce` if plain `hive` stops being maintained)
   — one box per data type (progress, notes, settings, content, etc).
@@ -109,5 +112,9 @@ beginner who doesn't know why.
   not hard-coded logic, in `lib/data/harp/harp_config.dart` — so a future
   second harp key doesn't need a rewrite, only a new config entry.
 - The listening engine (pitch detection → hole/breath/cents) is one engine,
-  designed so v1.0's bend-accuracy measurement extends it rather than
-  building a second audio pipeline.
+  shared by every screen: `ListeningService` → `PitchAnalyzer` →
+  `PitchTracker` (YIN, MPM or Hybrid). Extend it; never open the
+  microphone anywhere else.
+- Player levels (`PlayerLevel`) only decide what is shown. Each includes
+  everything below it and nothing is ever locked by level. Beginner keeps
+  the original features.

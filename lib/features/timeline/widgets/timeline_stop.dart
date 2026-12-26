@@ -46,13 +46,13 @@ class TimelineStop extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: _connectorLine(order == 1)),
+                Expanded(child: _connectorLine(order == 1, colors)),
                 CircleAvatar(
                   radius: 22,
                   backgroundColor: fillColor,
                   child: Icon(icon, color: onFillColor),
                 ),
-                Expanded(child: _connectorLine(isLast)),
+                Expanded(child: _connectorLine(isLast, colors)),
               ],
             ),
             const SizedBox(height: 6),
@@ -69,9 +69,9 @@ class TimelineStop extends StatelessWidget {
     );
   }
 
-  Widget _connectorLine(bool hidden) {
+  Widget _connectorLine(bool hidden, ColorScheme colors) {
     return hidden
         ? const SizedBox(height: 2)
-        : Container(height: 2, color: Colors.grey.withValues(alpha: 0.4));
+        : Container(height: 2, color: colors.outlineVariant);
   }
 }

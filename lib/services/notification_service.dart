@@ -55,7 +55,7 @@ class NotificationService {
     await _plugin.zonedSchedule(
       id: _reminderNotificationId,
       title: 'Time to practise',
-      body: "A few minutes on today's harmonica node keeps the streak going.",
+      body: "A few minutes on today's harmonica topic is all it takes.",
       scheduledDate: _nextInstanceOf(hour, minute),
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(

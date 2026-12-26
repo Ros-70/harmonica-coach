@@ -7,8 +7,7 @@ String onboardingTipFor(String nodeId) {
         'one any time you hit an unfamiliar term. Nothing here is graded; '
         'read at your own pace.';
   }
-  return "Read the lesson below, then try it on your harmonica. When you're "
-      'done, log a quick practice note — that unlocks the next node when '
-      "you mark this one complete. There's no time limit and nothing is "
-      'graded here.';
+  return 'Read the lesson below, then try it on your harmonica. When you feel '
+      'ready, tap "Mark complete" to unlock the next topic. There\'s no time '
+      'limit, and nothing is graded unless you choose to take the test.';
 }

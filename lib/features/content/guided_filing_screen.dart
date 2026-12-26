@@ -248,7 +248,7 @@ class _GuidedFilingScreenState extends ConsumerState<GuidedFilingScreen> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedNodeId,
                 decoration: const InputDecoration(
-                  labelText: 'Skill node',
+                  labelText: 'Topic',
                   border: OutlineInputBorder(),
                 ),
                 items: skillNodes

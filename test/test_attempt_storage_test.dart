@@ -42,28 +42,31 @@ TestAttempt _attempt(String id, double bendSemitones) => TestAttempt(
 );
 
 void main() {
-  test('history saved by v1.0 still opens, and only its bends are flagged', () async {
-    final dir = Directory.systemTemp.createTempSync('test_attempt_storage_');
-    Hive.init(dir.path);
-    Hive.registerAdapter(TestNoteResultAdapter());
+  test(
+    'history saved by v1.0 still opens, and only its bends are flagged',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('test_attempt_storage_');
+      Hive.init(dir.path);
+      Hive.registerAdapter(TestNoteResultAdapter());
 
-    Hive.registerAdapter(_V1AttemptAdapter());
-    var box = await Hive.openBox<TestAttempt>('attempts');
-    await box.put('bend', _attempt('bend', 0.5));
-    await box.put('plain', _attempt('plain', 0));
-    await box.close();
+      Hive.registerAdapter(_V1AttemptAdapter());
+      var box = await Hive.openBox<TestAttempt>('attempts');
+      await box.put('bend', _attempt('bend', 0.5));
+      await box.put('plain', _attempt('plain', 0));
+      await box.close();
 
-    Hive.registerAdapter(TestAttemptAdapter(), override: true);
-    box = await Hive.openBox<TestAttempt>('attempts');
-    expect(box.get('bend')!.hasWrongBendTargets, isTrue);
-    expect(box.get('plain')!.hasWrongBendTargets, isFalse);
+      Hive.registerAdapter(TestAttemptAdapter(), override: true);
+      box = await Hive.openBox<TestAttempt>('attempts');
+      expect(box.get('bend')!.hasWrongBendTargets, isTrue);
+      expect(box.get('plain')!.hasWrongBendTargets, isFalse);
 
-    await box.put('new', _attempt('new', 1));
-    await box.close();
-    box = await Hive.openBox<TestAttempt>('attempts');
-    expect(box.get('new')!.hasWrongBendTargets, isFalse);
+      await box.put('new', _attempt('new', 1));
+      await box.close();
+      box = await Hive.openBox<TestAttempt>('attempts');
+      expect(box.get('new')!.hasWrongBendTargets, isFalse);
 
-    await Hive.close();
-    dir.deleteSync(recursive: true);
-  });
+      await Hive.close();
+      dir.deleteSync(recursive: true);
+    },
+  );
 }

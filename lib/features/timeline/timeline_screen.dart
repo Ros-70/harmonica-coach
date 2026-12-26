@@ -19,7 +19,7 @@ class TimelineScreen extends ConsumerWidget {
     final ordered = [...skillNodes]..sort((a, b) => a.order.compareTo(b.order));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Progress timeline')),
+      appBar: AppBar(title: const Text('Progress')),
       body: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),

@@ -142,14 +142,15 @@ final testAttemptsProvider =
 
 /// Test attempts for one node, newest first, derived from
 /// [testAttemptsProvider].
-final testAttemptsForNodeProvider = Provider.family<List<TestAttempt>, String>(
-  (ref, nodeId) {
-    return ref
-        .watch(testAttemptsProvider)
-        .where((a) => a.nodeId == nodeId)
-        .toList();
-  },
-);
+final testAttemptsForNodeProvider = Provider.family<List<TestAttempt>, String>((
+  ref,
+  nodeId,
+) {
+  return ref
+      .watch(testAttemptsProvider)
+      .where((a) => a.nodeId == nodeId)
+      .toList();
+});
 
 /// Derived: the current "what to practise next" suggestion. Once any
 /// test attempt exists anywhere, this also weighs nodes' test scores and
@@ -220,8 +221,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
   /// actually changes, so reassigning the same mutated object is a no-op
   /// that looks like a bug report ("none of the toggles work").
   Future<void> _applyAndSave(AppSettings updated) async {
-    await ref.read(progressRepositoryProvider).saveSettings(updated);
+    // State first: a second change made while the first is still saving
+    // must build on it, not on the old settings.
     state = updated;
+    await ref.read(progressRepositoryProvider).saveSettings(updated);
   }
 
   void setThemeMode(AppThemeMode mode) =>

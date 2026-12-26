@@ -12,14 +12,12 @@ class NotesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notes = ref.watch(notesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('All practice notes')),
+      appBar: AppBar(title: const Text('Practice notes')),
       body: SafeArea(
         top: false,
         child: notes.isEmpty
             ? const Center(
-                child: Text(
-                  "No notes yet. Add one from any skill-tree node's page.",
-                ),
+                child: Text("No notes yet. Add one from any lesson's page."),
               )
             : ListView.builder(
                 padding: const EdgeInsets.all(12),

@@ -47,6 +47,42 @@ class HoleTone {
   bool get isBendable => bendStepsSemitones.isNotEmpty;
 }
 
+/// "½ step", "1 step" or "1½ step" for a bend of that many semitones.
+String bendStepLabel(double semitones) => switch (semitones) {
+  1 => '½ step',
+  2 => '1 step',
+  _ => '1½ step',
+};
+
+/// Anything a player can aim for: a plain note, or that note bent down by
+/// [bendSemitones].
+class HarpNote {
+  const HarpNote(this.tone, [this.bendSemitones = 0]);
+
+  final HoleTone tone;
+  final double bendSemitones;
+
+  bool get isBend => bendSemitones > 0;
+  double get frequencyHz => tone.frequencyHz * math.pow(2, -bendSemitones / 12);
+
+  /// e.g. "3 draw".
+  String get holeLabel => '${tone.hole} ${tone.breath.name}';
+
+  /// e.g. "3 draw" or "3 draw, 1 step".
+  String get label =>
+      isBend ? '$holeLabel, ${bendStepLabel(bendSemitones)}' : holeLabel;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HarpNote &&
+      other.tone.hole == tone.hole &&
+      other.tone.breath == tone.breath &&
+      other.bendSemitones == bendSemitones;
+
+  @override
+  int get hashCode => Object.hash(tone.hole, tone.breath, bendSemitones);
+}
+
 /// The full set of playable notes for one harp key, plus lookup helpers
 /// used by the listening engine.
 class HarpConfig {
@@ -63,6 +99,30 @@ class HarpConfig {
   final String displayName;
 
   final List<HoleTone> tones;
+
+  /// Every plain note and every standard bend.
+  List<HarpNote> get notes => [
+    for (final tone in tones) ...[
+      HarpNote(tone),
+      for (final depth in tone.bendStepsSemitones) HarpNote(tone, depth),
+    ],
+  ];
+
+  List<HarpNote> get bends => notes.where((n) => n.isBend).toList();
+
+  /// The note or bend closest to [frequencyHz]. Hole 2 draw and hole 3 blow
+  /// are the same pitch, so [preferBreath] picks between them.
+  HarpNote nearestNote(double frequencyHz, {required Breath preferBreath}) {
+    double distance(HarpNote n) =>
+        centsBetween(frequencyHz, n.frequencyHz).abs();
+    return notes.reduce((best, n) {
+      final difference = distance(n) - distance(best);
+      if (difference.abs() < 0.01) {
+        return n.tone.breath == preferBreath ? n : best;
+      }
+      return difference < 0 ? n : best;
+    });
+  }
 
   /// Finds the tone whose unbent frequency is closest to [frequencyHz],
   /// and how far off [frequencyHz] is from that tone, in cents (100 cents

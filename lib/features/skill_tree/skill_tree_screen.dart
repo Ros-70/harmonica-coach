@@ -17,7 +17,7 @@ class SkillTreeScreen extends ConsumerWidget {
     final ordered = [...skillNodes]..sort((a, b) => a.order.compareTo(b.order));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Skill tree')),
+      appBar: AppBar(title: const Text('Lessons')),
       body: ListView.separated(
         padding: const EdgeInsets.all(12),
         itemCount: ordered.length,
@@ -50,10 +50,13 @@ class SkillTreeScreen extends ConsumerWidget {
                 node.title,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              subtitle: Text(
-                'Step ${node.order} · ${locked ? 'Locked' : _subtitleFor(node)}',
+              subtitle: Text('Step ${node.order} · ${statusLabel(status)}'),
+              trailing: Icon(
+                statusIcon(status),
+                color: status == SkillNodeStatus.completed
+                    ? colors.primary
+                    : colors.onSurfaceVariant,
               ),
-              trailing: StatusChip(status: status),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => NodeDetailScreen(nodeId: node.id),
@@ -64,13 +67,5 @@ class SkillTreeScreen extends ConsumerWidget {
         },
       ),
     );
-  }
-
-  String _subtitleFor(SkillNodeDef node) {
-    final firstSentence = node.whatItIs
-        .split('. ')
-        .first
-        .replaceAllMapped(RegExp(r'\[\[(.*?)::.*?\]\]'), (m) => m.group(1)!);
-    return '$firstSentence.';
   }
 }

@@ -95,6 +95,24 @@ void main() {
     },
   );
 
+  test('level and listening method are saved and read back', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(settingsProvider).level, PlayerLevel.beginner);
+
+    container.read(settingsProvider.notifier).setLevel(PlayerLevel.advanced);
+    container
+        .read(settingsProvider.notifier)
+        .setPitchAlgorithm(PitchAlgorithm.mpm);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Hive.box<AppSettings>(HiveBoxes.appSettings).close();
+    final reopened = await Hive.openBox<AppSettings>(HiveBoxes.appSettings);
+
+    final saved = reopened.get(appSettingsKey)!;
+    expect(saved.pitchAlgorithm, PitchAlgorithm.mpm);
+    expect(saved.level, PlayerLevel.advanced);
+  });
+
   test(
     'each setter produces a new AppSettings instance, never the same reference',
     () async {

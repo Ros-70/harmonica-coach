@@ -144,7 +144,11 @@ class _CentsGaugePainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: color.withValues(alpha: 0.6), fontSize: 11),
+        style: TextStyle(
+          fontFamily: 'Barlow',
+          color: color.withValues(alpha: 0.75),
+          fontSize: 13,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

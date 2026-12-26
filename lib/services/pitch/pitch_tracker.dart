@@ -34,8 +34,10 @@ class PitchTracker {
   /// The pitch now, or null when no clear note is sounding.
   double? next(List<double> samples, double sampleRateHz) {
     final raw = switch (algorithm) {
-      PitchAlgorithm.yin => _yin.detectPitch(samples, sampleRateHz)?.frequencyHz,
-      PitchAlgorithm.mpm => _mpm.detectPitch(samples, sampleRateHz)?.frequencyHz,
+      PitchAlgorithm.yin =>
+        _yin.detectPitch(samples, sampleRateHz)?.frequencyHz,
+      PitchAlgorithm.mpm =>
+        _mpm.detectPitch(samples, sampleRateHz)?.frequencyHz,
       PitchAlgorithm.hybrid => _combine(
         _yin.detectPitch(samples, sampleRateHz),
         _mpm.detectPitch(samples, sampleRateHz),

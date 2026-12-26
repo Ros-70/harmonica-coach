@@ -33,8 +33,9 @@ class TestTarget {
 
   /// A beginner-facing label, e.g. "Hole 3 draw" or "Hole 3 draw, bent a
   /// half step".
-  String get label =>
-      isBend ? '${tone.label}, bent ${_bendStepLabel(bendSemitones)}' : tone.label;
+  String get label => isBend
+      ? '${tone.label}, bent ${_bendStepLabel(bendSemitones)}'
+      : tone.label;
 }
 
 String _bendStepLabel(double semitones) {

@@ -43,30 +43,33 @@ void main() {
   for (final algorithm in PitchAlgorithm.values) {
     group(algorithm.name, () {
       for (final MapEntry(key: name, value: harmonics) in _timbres.entries) {
-        test('names every harp pitch correctly, $name tone with breath noise', () {
-          for (final hz in _published) {
-            final frames = _listen(
-              algorithm,
-              addNoise(
-                generateGlide(
-                  frequencyAt: (_) => hz,
-                  seconds: 0.25,
-                  harmonicAmplitudes: harmonics,
+        test(
+          'names every harp pitch correctly, $name tone with breath noise',
+          () {
+            for (final hz in _published) {
+              final frames = _listen(
+                algorithm,
+                addNoise(
+                  generateGlide(
+                    frequencyAt: (_) => hz,
+                    seconds: 0.25,
+                    harmonicAmplitudes: harmonics,
+                  ),
+                  amplitude: 0.03,
                 ),
-                amplitude: 0.03,
-              ),
-            );
-            expect(frames.length, 9);
-            for (final frame in frames) {
-              expect(frame.frequencyHz, isNotNull, reason: '$hz Hz unheard');
-              expect(
-                centsBetween(frame.frequencyHz!, hz),
-                closeTo(0, 12),
-                reason: '$hz Hz',
               );
+              expect(frames.length, 9);
+              for (final frame in frames) {
+                expect(frame.frequencyHz, isNotNull, reason: '$hz Hz unheard');
+                expect(
+                  centsBetween(frame.frequencyHz!, hz),
+                  closeTo(0, 12),
+                  reason: '$hz Hz',
+                );
+              }
             }
-          }
-        });
+          },
+        );
       }
 
       test('follows a deep bend all the way down without jumping', () {
@@ -95,7 +98,10 @@ void main() {
           algorithm,
           generateWhiteNoise(sampleCount: 44100, amplitude: 0.1),
         );
-        expect([...quiet, ...breath].map((f) => f.frequencyHz), everyElement(isNull));
+        expect(
+          [...quiet, ...breath].map((f) => f.frequencyHz),
+          everyElement(isNull),
+        );
       });
     });
   }

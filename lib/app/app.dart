@@ -13,13 +13,13 @@ class HarmonicaCoachApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final seedColor = colorPaletteById(settings.colorPaletteId).seedColor;
+    final palette = colorPaletteById(settings.colorPaletteId);
 
     return MaterialApp(
       title: 'Harmonica Coach',
       debugShowCheckedModeBanner: false,
-      theme: buildLightTheme(seedColor),
-      darkTheme: buildDarkTheme(seedColor),
+      theme: buildLightTheme(palette),
+      darkTheme: buildDarkTheme(palette),
       themeMode: switch (settings.themeMode) {
         AppThemeMode.light => ThemeMode.light,
         AppThemeMode.dark => ThemeMode.dark,

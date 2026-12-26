@@ -5,9 +5,12 @@ import '../../app/providers.dart';
 import '../../data/content/node_test_notes.dart';
 import '../../data/content/onboarding_tips.dart';
 import '../../data/content/skill_nodes_content.dart';
+import '../../data/models/app_settings.dart';
 import '../../data/models/content_item.dart';
 import '../../data/models/skill_node_progress.dart';
 import '../../data/models/test_attempt.dart';
+import '../../widgets/action_row.dart';
+import '../bend_trainer/bend_trainer_screen.dart';
 import '../content/guided_filing_screen.dart';
 import '../content/widgets/video_item_tile.dart';
 import '../notes/add_note_sheet.dart';
@@ -46,27 +49,33 @@ class NodeDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 children: [
                   TipBanner(nodeId: nodeId, message: onboardingTipFor(nodeId)),
-                  Row(
-                    children: [
-                      StatusChip(status: status),
-                      const Spacer(),
-                      if (status != SkillNodeStatus.completed)
-                        FilledButton.icon(
-                          onPressed: () => ref
-                              .read(skillTreeProvider.notifier)
-                              .markCompleted(nodeId),
-                          icon: const Icon(Icons.check),
-                          label: const Text('Mark complete'),
-                        )
-                      else
-                        OutlinedButton.icon(
-                          onPressed: () => ref
-                              .read(skillTreeProvider.notifier)
-                              .markIncomplete(nodeId),
-                          icon: const Icon(Icons.undo),
-                          label: const Text('Mark incomplete'),
-                        ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        StatusChip(status: status),
+                        if (status != SkillNodeStatus.completed)
+                          FilledButton.icon(
+                            onPressed: () => ref
+                                .read(skillTreeProvider.notifier)
+                                .markCompleted(nodeId),
+                            icon: const Icon(Icons.check),
+                            label: const Text('Mark complete'),
+                          )
+                        else
+                          OutlinedButton.icon(
+                            onPressed: () => ref
+                                .read(skillTreeProvider.notifier)
+                                .markIncomplete(nodeId),
+                            icon: const Icon(Icons.undo),
+                            label: const Text('Mark incomplete'),
+                          ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 20),
                   _Section(
@@ -85,6 +94,19 @@ class NodeDetailScreen extends ConsumerWidget {
                     title: 'Common mistakes',
                     child: LessonText(def.commonMistakes, style: bodyStyle),
                   ),
+                  if (nodeId == 'bending' &&
+                      ref.watch(settingsProvider).level >=
+                          PlayerLevel.intermediate)
+                    ActionRow(
+                      icon: Icons.show_chart,
+                      title: 'Bend trainer',
+                      subtitle: 'Watch your pitch slide to the target',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const BendTrainerScreen(),
+                        ),
+                      ),
+                    ),
                   const Divider(height: 32),
                   _VideosSection(nodeId: nodeId, videos: videos),
                   if (nodeTestTargets.containsKey(nodeId)) ...[
@@ -98,11 +120,12 @@ class NodeDetailScreen extends ConsumerWidget {
                   const Divider(height: 32),
                   Row(
                     children: [
-                      Text(
-                        'Practice notes',
-                        style: Theme.of(context).textTheme.titleMedium,
+                      Expanded(
+                        child: Text(
+                          'Practice notes',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       ),
-                      const Spacer(),
                       TextButton.icon(
                         onPressed: () => showAddNoteSheet(context, ref, nodeId),
                         icon: const Icon(Icons.add),
@@ -113,7 +136,7 @@ class NodeDetailScreen extends ConsumerWidget {
                   if (notes.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text('No notes yet for this node.'),
+                      child: Text('No notes yet for this topic.'),
                     )
                   else
                     ...notes.map((n) => NoteListTile(note: n)),
@@ -162,8 +185,12 @@ class _VideosSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('Videos', style: Theme.of(context).textTheme.titleMedium),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                'Videos',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
             TextButton.icon(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
@@ -180,7 +207,7 @@ class _VideosSection extends StatelessWidget {
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
             child: ListTile(
               leading: const Icon(Icons.video_library_outlined),
-              title: const Text('No videos filed for this node yet'),
+              title: const Text('No videos saved for this topic yet'),
               subtitle: const Text(
                 'Tap "Add a video" to paste one you trust — nothing is added automatically.',
               ),
@@ -214,8 +241,12 @@ class _TestSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('Test mode', style: Theme.of(context).textTheme.titleMedium),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                'Test mode',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
             if (orientationCompleted)
               TextButton.icon(
                 onPressed: () => Navigator.of(context).push(
@@ -240,7 +271,7 @@ class _TestSection extends StatelessWidget {
         else if (attempts.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 4),
-            child: Text("You haven't taken a test on this node yet."),
+            child: Text("You haven't taken a test on this topic yet."),
           )
         else
           ...attempts.take(5).map((a) => TestHistoryTile(attempt: a)),
@@ -269,8 +300,8 @@ class _LockedBody extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               prereq == null
-                  ? 'This node isn\'t unlocked yet.'
-                  : 'Complete "${prereq.title}" first to unlock this node.',
+                  ? 'This topic isn\'t unlocked yet.'
+                  : 'Complete "${prereq.title}" first to unlock this topic.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),

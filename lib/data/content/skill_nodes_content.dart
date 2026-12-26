@@ -95,7 +95,7 @@ const List<SkillNodeDef> skillNodes = [
         'clear (good — single note) or thick and buzzy (probably two '
         'holes)? Use Practice mode\'s live feedback to confirm you are on '
         'exactly one hole before trying to move between holes, or take '
-        'this node\'s test once you feel ready for a scored check.',
+        'this topic\'s test once you feel ready for a scored check.',
     commonMistakes:
         "Lips too wide, covering 2-3 holes without realising it. Biting "
         "down with the teeth, which muffles the tone and can bend the "
@@ -180,7 +180,9 @@ const List<SkillNodeDef> skillNodes = [
         'Use the test on this page (not Practice mode, which only checks '
         'plain, unbent notes) to see how far you have actually bent '
         'compared to the target, and adjust gradually rather than '
-        'guessing by ear alone.',
+        'guessing by ear alone. The Intermediate level (switch on the '
+        'Home screen) adds a live bend trainer that shows your pitch '
+        'as you slide.',
     commonMistakes:
         "Forcing it with more air pressure instead of mouth shape — that "
         'just gets louder and more distorted, not lower in pitch. Losing '

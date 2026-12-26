@@ -1,50 +1,15 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmonica_coach/app/app.dart';
-import 'package:harmonica_coach/core/hive_boxes.dart';
-import 'package:harmonica_coach/data/models/app_settings.dart';
-import 'package:harmonica_coach/data/models/content_item.dart';
-import 'package:harmonica_coach/data/models/progress_note.dart';
-import 'package:harmonica_coach/data/models/skill_node_progress.dart';
-import 'package:harmonica_coach/data/models/test_attempt.dart';
 import 'package:harmonica_coach/features/skill_tree/node_detail_screen.dart';
-import 'package:harmonica_coach/hive_registrar.g.dart';
-import 'package:hive_ce/hive.dart';
 
-/// Sets up Hive against a temp directory instead of `Hive.initFlutter()`,
-/// which needs the `path_provider` platform channel that isn't available
-/// in a plain widget test. This is test-only plumbing — the app itself
-/// always uses `setUpHive()` from `data/hive_setup.dart`.
-///
-/// Runs once for the whole file (`setUpAll`), not per test: Hive's adapter
-/// registry is a process-wide singleton, so registering twice throws, and
-/// `Hive.deleteFromDisk()` between tests was found to hang indefinitely in
-/// this test environment — closing boxes and wiping the temp directory by
-/// hand avoids both.
-late Directory _tempDir;
+import 'support/app_harness.dart';
 
-Future<void> _initTestHive() async {
-  _tempDir = Directory.systemTemp.createTempSync('harmonica_coach_test_');
-  Hive.init(_tempDir.path);
-  Hive.registerAdapters();
-  await Hive.openBox<SkillNodeProgress>(HiveBoxes.skillNodeProgress);
-  await Hive.openBox<ProgressNote>(HiveBoxes.progressNotes);
-  await Hive.openBox<AppSettings>(HiveBoxes.appSettings);
-  await Hive.openBox<bool>(HiveBoxes.dismissedTips);
-  await Hive.openBox<ContentItem>(HiveBoxes.contentItems);
-  await Hive.openBox<TestAttempt>(HiveBoxes.testAttempts);
-}
-
+/// Walks through the app as a new, Beginner player sees it.
 void main() {
-  setUpAll(_initTestHive);
-
-  tearDownAll(() async {
-    await Hive.close();
-    _tempDir.deleteSync(recursive: true);
-  });
+  setUpAll(openTestHive);
+  tearDownAll(closeTestHive);
 
   testWidgets('home screen shows the app title and a practice suggestion', (
     tester,
@@ -63,12 +28,12 @@ void main() {
     expect(find.textContaining('Orientation'), findsWidgets);
   });
 
-  testWidgets('skill tree tab lists all 6 nodes', (tester) async {
+  testWidgets('Lessons lists all 6 topics', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text('Skill tree'));
+    await tester.tap(find.text('Lessons'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -79,7 +44,12 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Positions & Improvisation'),
       200,
-      scrollable: find.byType(Scrollable),
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     expect(find.text('Positions & Improvisation'), findsOneWidget);
   });
@@ -91,7 +61,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text('Skill tree'));
+    await tester.tap(find.text('Lessons'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -100,25 +70,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     await tester.scrollUntilVisible(
-      find.text('No videos filed for this node yet'),
+      find.text('No videos saved for this topic yet'),
       300,
       scrollable: find.descendant(
         of: find.byType(NodeDetailScreen),
         matching: find.byType(Scrollable),
       ),
     );
-    expect(find.text('No videos filed for this node yet'), findsOneWidget);
+    expect(find.text('No videos saved for this topic yet'), findsOneWidget);
     expect(find.text('Add a video'), findsOneWidget);
   });
 
-  testWidgets('practice tab is reachable and shows a target note, unlocked', (
+  testWidgets('Train opens Practice mode directly for a beginner', (
     tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text('Practice'));
+    await tester.tap(find.text('Train'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -127,14 +97,14 @@ void main() {
     expect(find.text('Hole 1 blow'), findsOneWidget);
   });
 
-  testWidgets('Help icon on Home opens the Help screen with its topics', (
-    tester,
-  ) async {
+  testWidgets('More leads to Help and its topics', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: HarmonicaCoachApp()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.byTooltip('Help'));
+    await tester.tap(find.text('More'));
+    await tester.pump();
+    await tester.tap(find.text('Help'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

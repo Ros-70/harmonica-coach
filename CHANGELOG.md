@@ -135,3 +135,18 @@ All notable changes to Harmonica Coach, in plain language.
 - Lesson and Help wording corrected: Practice mode does not measure
   bends (the Bending test does), and the lesson now lists which holes
   bend and how far.
+
+## v1.1 — `releases/HarmonicaCoach-v1.1.apk`
+- **Levels:** Beginner (today's app), Intermediate and Advanced. Nothing
+  is locked by level.
+- **Live bend trainer** (Intermediate and up): your pitch drawn as a line
+  sliding to the target, a picture of the harp that lights up what you
+  play, and a count of bends held for a full second.
+- **New listening engine:** about 43 readings a second instead of 11, with
+  a choice of three methods (YIN, MPM, Hybrid) at the Advanced level.
+  Practice mode and tests use it too.
+- **New look** in light and dark, with the Barlow typeface (free licence,
+  included in the app), and simpler navigation with a More screen.
+- **Fixed:** the microphone stayed on if you left a test part-way through;
+  two quick settings changes could lose the first; part of the lesson page
+  ran off small screens with large text.

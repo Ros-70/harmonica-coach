@@ -127,8 +127,7 @@ class _TestModeScreenState extends ConsumerState<TestModeScreen> {
       _cancelled = true;
       setState(() {
         _phase = _TestPhase.intro;
-        _errorMessage =
-            'Microphone permission was not granted — test mode needs it to listen to you play.';
+        _errorMessage = 'Microphone permission was not granted — test mode needs it to listen to you play.';
       });
       return scoreTarget(target, centsSamples: const []);
     }
@@ -363,10 +362,7 @@ class _ListeningView extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: onCancel,
-            child: const Text('Cancel test'),
-          ),
+          OutlinedButton(onPressed: onCancel, child: const Text('Cancel test')),
         ],
       ),
     );

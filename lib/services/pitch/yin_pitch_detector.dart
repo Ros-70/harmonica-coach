@@ -1,21 +1,6 @@
 import 'dart:math' as math;
 
-/// The result of analysing one window of audio: the detected fundamental
-/// frequency, and how clean that detection was (0 = perfectly periodic,
-/// higher = noisier). Null (not this class) means "no pitch detected" —
-/// see [YinPitchDetector.detectPitch].
-class PitchDetectionResult {
-  const PitchDetectionResult({
-    required this.frequencyHz,
-    required this.aperiodicity,
-  });
-
-  final double frequencyHz;
-
-  /// The YIN "cumulative mean normalized difference" value at the chosen
-  /// lag — effectively a confidence score, lower is more confident.
-  final double aperiodicity;
-}
+import 'pitch_detector.dart';
 
 /// A pure-Dart implementation of the YIN pitch-detection algorithm
 /// (de Cheveigné & Kawahara, 2002), written and tested for this app
@@ -36,7 +21,7 @@ class PitchDetectionResult {
 /// frequency): most octave-error candidates for a harmonica note fall
 /// outside this narrowed range and are never considered in the first
 /// place.
-class YinPitchDetector {
+class YinPitchDetector implements PitchDetector {
   const YinPitchDetector({
     this.minFrequencyHz = 180,
     this.maxFrequencyHz = 2300,
@@ -70,6 +55,7 @@ class YinPitchDetector {
   /// range -1.0 to 1.0) sampled at [sampleRateHz], and returns the
   /// detected fundamental frequency, or null if the window is silent,
   /// too noisy, or otherwise has no clear single pitch.
+  @override
   PitchDetectionResult? detectPitch(List<double> samples, double sampleRateHz) {
     if (_rootMeanSquare(samples) < silenceRmsThreshold) return null;
 
@@ -95,7 +81,7 @@ class YinPitchDetector {
     final frequency = sampleRateHz / refinedTau;
     return PitchDetectionResult(
       frequencyHz: frequency,
-      aperiodicity: cmnd[chosen],
+      clarity: (1 - cmnd[chosen]).clamp(0.0, 1.0),
     );
   }
 

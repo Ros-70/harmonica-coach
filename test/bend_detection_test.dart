@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:harmonica_coach/data/harp/c_key_harp.dart';
 import 'package:harmonica_coach/data/harp/harp_config.dart';
 import 'package:harmonica_coach/services/pitch/practice_engine.dart';
+import 'package:harmonica_coach/services/pitch/yin_pitch_detector.dart';
 
 import 'support/synthetic_signal.dart';
 
@@ -31,13 +32,15 @@ const _bends = [
 HoleTone _tone(int hole, Breath breath) =>
     cKeyHarp.tones.firstWhere((t) => t.hole == hole && t.breath == breath);
 
-BendReading? _analyze(List<double> signal, HoleTone tone, double depth) =>
-    _engine.analyzeBend(
-      signal,
-      _sampleRateHz,
-      baseTone: tone,
-      bendSemitones: depth,
-    );
+BendReading? _analyze(List<double> signal, HoleTone tone, double depth) {
+  final pitch = const YinPitchDetector().detectPitch(signal, _sampleRateHz);
+  if (pitch == null) return null;
+  return _engine.bendReadingFor(
+    pitch.frequencyHz,
+    baseTone: tone,
+    bendSemitones: depth,
+  );
+}
 
 List<double> _play(double hz) => generateHarmonicRichTone(
   frequencyHz: hz,

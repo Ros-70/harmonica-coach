@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../data/content/node_test_notes.dart';
 import '../../data/content/skill_nodes_content.dart';
 import '../../data/models/test_attempt.dart';
+import '../../services/pitch/pitch_analyzer.dart';
 import '../../services/pitch/test_scoring.dart';
 import '../practice/widgets/cents_gauge.dart';
 
@@ -50,16 +51,13 @@ class _TestModeScreenState extends ConsumerState<TestModeScreen> {
   String? _errorMessage;
   bool _cancelled = false;
 
-  StreamSubscription<List<double>>? _audioSubscription;
+  StreamSubscription<List<PitchFrame>>? _audioSubscription;
   Timer? _countdownTimer;
 
   @override
   void dispose() {
     _audioSubscription?.cancel();
     _countdownTimer?.cancel();
-    if (_phase == _TestPhase.listening) {
-      ref.read(audioCaptureServiceProvider).stop();
-    }
     super.dispose();
   }
 
@@ -117,7 +115,14 @@ class _TestModeScreenState extends ConsumerState<TestModeScreen> {
   /// logic Practice mode's live gauge is driven by, plus
   /// `test_scoring.dart`'s pass/fail rule.
   Future<TestNoteResult> _listenForTarget(TestTarget target) async {
-    final stream = await ref.read(audioCaptureServiceProvider).start();
+    final listening = ref.read(listeningServiceProvider);
+    final stream = await listening.start(
+      ref.read(settingsProvider).pitchAlgorithm,
+    );
+    if (!mounted) {
+      await listening.stop();
+      return scoreTarget(target, centsSamples: const []);
+    }
     if (stream == null) {
       _cancelled = true;
       setState(() {
@@ -125,49 +130,40 @@ class _TestModeScreenState extends ConsumerState<TestModeScreen> {
         _errorMessage =
             'Microphone permission was not granted — test mode needs it to listen to you play.';
       });
-      return TestNoteResult(
-        hole: target.tone.hole,
-        breath: target.tone.breath.name,
-        bendSemitones: target.bendSemitones,
-        heard: false,
-        cents: 0,
-        correct: false,
-      );
+      return scoreTarget(target, centsSamples: const []);
     }
 
     final engine = ref.read(practiceEngineProvider);
     final centsSamples = <double>[];
     final holeMatches = <bool>[];
 
-    _audioSubscription = stream.listen((samples) {
-      if (target.isBend) {
-        final reading = engine.analyzeBend(
-          samples,
-          44100,
-          baseTone: target.tone,
-          bendSemitones: target.bendSemitones,
-        );
-        if (reading != null) {
+    _audioSubscription = stream.listen((frames) {
+      for (final frame in frames) {
+        final hz = frame.frequencyHz;
+        if (hz == null) continue;
+        if (target.isBend) {
+          final reading = engine.bendReadingFor(
+            hz,
+            baseTone: target.tone,
+            bendSemitones: target.bendSemitones,
+          );
           centsSamples.add(reading.cents);
-          if (mounted) setState(() => _liveCents = reading.cents);
-        }
-      } else {
-        final reading = engine.analyze(samples, 44100, target: target.tone);
-        if (reading != null) {
+        } else {
+          final reading = engine.readingFor(hz, target: target.tone);
           centsSamples.add(reading.cents);
           holeMatches.add(
             reading.detectedTone.hole == target.tone.hole &&
                 reading.detectedTone.breath == target.tone.breath,
           );
-          if (mounted) setState(() => _liveCents = reading.cents);
         }
+        _liveCents = centsSamples.last;
       }
+      setState(() {});
     });
 
     await _countdown();
 
     await _audioSubscription?.cancel();
-    await ref.read(audioCaptureServiceProvider).stop();
 
     return scoreTarget(
       target,
@@ -200,7 +196,6 @@ class _TestModeScreenState extends ConsumerState<TestModeScreen> {
     _cancelled = true;
     _countdownTimer?.cancel();
     await _audioSubscription?.cancel();
-    await ref.read(audioCaptureServiceProvider).stop();
     if (!mounted) return;
     setState(() => _phase = _TestPhase.intro);
   }

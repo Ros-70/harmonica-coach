@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import '../../data/content/node_test_notes.dart';
 import '../../data/models/test_attempt.dart';
+import 'pitch_analyzer.dart';
 
 /// How far off pitch (in cents) a plain, unbent note can be and still
 /// count as a hit. Wider than Practice mode's "right in the pocket"
@@ -22,9 +23,8 @@ const noteToleranceCents = 25.0;
 /// a bend target gets a little more leeway.
 const bendToleranceCents = 35.0;
 
-/// How many readings in a row (about 93 ms each, so roughly half a
-/// second) a bend must be held on target to count.
-const bendHoldReadings = 5;
+/// How many readings in a row a bend must be held to count: half a second.
+const bendHoldReadings = pitchFramesPerSecond ~/ 2;
 
 /// Builds one [TestNoteResult] from the raw per-window readings
 /// collected while the player attempted [target].
@@ -86,19 +86,23 @@ TestNoteResult _scoreBend(TestTarget target, List<double> centsSamples) {
   var best = centsSamples.sublist(0, length);
   for (var i = 1; i + length <= centsSamples.length; i++) {
     final stretch = centsSamples.sublist(i, i + length);
-    if (_furthestOff(stretch) < _furthestOff(best)) best = stretch;
+    if (_missBy(stretch) < _missBy(best)) best = stretch;
   }
   return TestNoteResult(
     hole: target.tone.hole,
     breath: target.tone.breath.name,
     bendSemitones: target.bendSemitones,
     heard: true,
-    cents: best.reduce((a, b) => a + b) / best.length,
+    cents: ([...best]..sort())[best.length ~/ 2],
     correct:
         best.length == bendHoldReadings &&
-        _furthestOff(best) <= bendToleranceCents,
+        _missBy(best) <= bendToleranceCents,
   );
 }
 
-double _furthestOff(List<double> cents) =>
-    cents.map((c) => c.abs()).reduce(math.max);
+/// How far off all but the worst tenth of [cents] were, so one stray
+/// reading can't spoil a well-held bend.
+double _missBy(List<double> cents) {
+  final sorted = [for (final c in cents) c.abs()]..sort();
+  return sorted[(sorted.length * 0.9).ceil() - 1];
+}

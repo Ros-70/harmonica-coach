@@ -59,7 +59,15 @@ void main() {
       final target = TestTarget(tone: _tone(3, Breath.draw), bendSemitones: 3);
       final result = scoreTarget(
         target,
-        centsSamples: [300, 300, 290, 240, 170, 90, 20, 5, -5, 0, 8, 60, 200],
+        centsSamples: [
+          ...List.filled(40, 300.0),
+          for (var c = 290.0; c > 20; c -= 15) c,
+          ...List.filled(12, 5.0),
+          1200, // one stray reading
+          ...List.filled(12, -5.0),
+          60,
+          200,
+        ],
       );
 
       expect(result.heard, isTrue);
@@ -72,7 +80,11 @@ void main() {
       final target = TestTarget(tone: _tone(3, Breath.draw), bendSemitones: 2);
       final result = scoreTarget(
         target,
-        centsSamples: [200, 200, 120, 10, 0, 90, 200, 200],
+        centsSamples: [
+          ...List.filled(30, 200.0),
+          ...List.filled(8, 0.0),
+          ...List.filled(30, 200.0),
+        ],
       );
 
       expect(result.correct, isFalse);
@@ -88,7 +100,7 @@ void main() {
 
     test('bend target: far from target cents is not correct', () {
       final target = TestTarget(tone: _tone(3, Breath.draw), bendSemitones: 1.0);
-      final result = scoreTarget(target, centsSamples: [90, 95, 100, 95, 90, 92]);
+      final result = scoreTarget(target, centsSamples: List.filled(60, 95.0));
 
       expect(result.correct, isFalse);
     });

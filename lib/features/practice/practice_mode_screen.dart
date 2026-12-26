@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../data/harp/c_key_harp.dart';
 import '../../data/harp/harp_config.dart';
 import '../../services/pitch/feedback_tiers.dart';
+import '../../services/pitch/pitch_analyzer.dart';
 import '../../services/pitch/practice_engine.dart';
 import 'widgets/cents_gauge.dart';
 
@@ -27,7 +28,7 @@ enum _Phase { idle, listening, done }
 ///
 /// Microphone access is requested only when the player taps "Start
 /// listening" here, never before (see CLAUDE.md's privacy rules and
-/// `AudioCaptureService`'s doc comment).
+/// `ListeningService`'s doc comment).
 class PracticeModeScreen extends ConsumerStatefulWidget {
   const PracticeModeScreen({super.key});
 
@@ -45,7 +46,7 @@ class _PracticeModeScreenState extends ConsumerState<PracticeModeScreen> {
   String? _finalMessage; // used instead of _finalReading when nothing was heard
   String? _errorMessage;
 
-  StreamSubscription<List<double>>? _audioSubscription;
+  StreamSubscription<List<PitchFrame>>? _audioSubscription;
   Timer? _countdownTimer;
 
   HoleTone get _targetTone => cKeyHarp.tones[_targetIndex];
@@ -54,9 +55,6 @@ class _PracticeModeScreenState extends ConsumerState<PracticeModeScreen> {
   void dispose() {
     _audioSubscription?.cancel();
     _countdownTimer?.cancel();
-    if (_phase == _Phase.listening) {
-      ref.read(audioCaptureServiceProvider).stop();
-    }
     super.dispose();
   }
 
@@ -80,7 +78,11 @@ class _PracticeModeScreenState extends ConsumerState<PracticeModeScreen> {
       _liveCents = null;
     });
 
-    final stream = await ref.read(audioCaptureServiceProvider).start();
+    final listening = ref.read(listeningServiceProvider);
+    final stream = await listening.start(
+      ref.read(settingsProvider).pitchAlgorithm,
+    );
+    if (!mounted) return listening.stop();
     if (stream == null) {
       setState(
         () => _errorMessage = 'Microphone permission was not granted — practice mode needs it to listen to you play.',
@@ -94,11 +96,16 @@ class _PracticeModeScreenState extends ConsumerState<PracticeModeScreen> {
       _secondsRemaining = _listenDurationSeconds;
     });
 
-    _audioSubscription = stream.listen((samples) {
-      final reading = engine.analyze(samples, 44100, target: _targetTone);
-      if (!mounted) return;
-      setState(() => _liveCents = reading?.cents);
-      if (reading != null) _collected.add(reading);
+    _audioSubscription = stream.listen((frames) {
+      for (final frame in frames) {
+        final hz = frame.frequencyHz;
+        final reading = hz == null
+            ? null
+            : engine.readingFor(hz, target: _targetTone);
+        if (reading != null) _collected.add(reading);
+        _liveCents = reading?.cents;
+      }
+      setState(() {});
     });
 
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -113,7 +120,6 @@ class _PracticeModeScreenState extends ConsumerState<PracticeModeScreen> {
 
   Future<void> _finishListening() async {
     await _audioSubscription?.cancel();
-    await ref.read(audioCaptureServiceProvider).stop();
     if (!mounted) return;
 
     if (_collected.isEmpty) {
@@ -162,7 +168,6 @@ class _PracticeModeScreenState extends ConsumerState<PracticeModeScreen> {
   Future<void> _cancelListening() async {
     _countdownTimer?.cancel();
     await _audioSubscription?.cancel();
-    await ref.read(audioCaptureServiceProvider).stop();
     if (!mounted) return;
     setState(() {
       _phase = _Phase.idle;

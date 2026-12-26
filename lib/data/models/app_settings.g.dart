@@ -27,13 +27,19 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       showTechnicalFeedback: fields[5] == null ? false : fields[5] as bool,
       colorPaletteId: fields[6] == null ? 'brass' : fields[6] as String,
       fontScale: fields[7] == null ? 1.0 : (fields[7] as num).toDouble(),
+      level: fields[8] == null
+          ? PlayerLevel.beginner
+          : fields[8] as PlayerLevel,
+      pitchAlgorithm: fields[9] == null
+          ? PitchAlgorithm.hybrid
+          : fields[9] as PitchAlgorithm,
     );
   }
 
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.harpKey)
       ..writeByte(1)
@@ -49,7 +55,11 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       ..writeByte(6)
       ..write(obj.colorPaletteId)
       ..writeByte(7)
-      ..write(obj.fontScale);
+      ..write(obj.fontScale)
+      ..writeByte(8)
+      ..write(obj.level)
+      ..writeByte(9)
+      ..write(obj.pitchAlgorithm);
   }
 
   @override
@@ -100,6 +110,88 @@ class AppThemeModeAdapter extends TypeAdapter<AppThemeMode> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AppThemeModeAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class PlayerLevelAdapter extends TypeAdapter<PlayerLevel> {
+  @override
+  final typeId = 10;
+
+  @override
+  PlayerLevel read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return PlayerLevel.beginner;
+      case 1:
+        return PlayerLevel.intermediate;
+      case 2:
+        return PlayerLevel.advanced;
+      default:
+        return PlayerLevel.beginner;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, PlayerLevel obj) {
+    switch (obj) {
+      case PlayerLevel.beginner:
+        writer.writeByte(0);
+      case PlayerLevel.intermediate:
+        writer.writeByte(1);
+      case PlayerLevel.advanced:
+        writer.writeByte(2);
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PlayerLevelAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class PitchAlgorithmAdapter extends TypeAdapter<PitchAlgorithm> {
+  @override
+  final typeId = 11;
+
+  @override
+  PitchAlgorithm read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return PitchAlgorithm.hybrid;
+      case 1:
+        return PitchAlgorithm.yin;
+      case 2:
+        return PitchAlgorithm.mpm;
+      default:
+        return PitchAlgorithm.hybrid;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, PitchAlgorithm obj) {
+    switch (obj) {
+      case PitchAlgorithm.hybrid:
+        writer.writeByte(0);
+      case PitchAlgorithm.yin:
+        writer.writeByte(1);
+      case PitchAlgorithm.mpm:
+        writer.writeByte(2);
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PitchAlgorithmAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }

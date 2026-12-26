@@ -12,6 +12,31 @@ enum AppThemeMode {
   system,
 }
 
+/// How much of the app is shown. Every level keeps everything from the one
+/// before it, and nothing is ever locked by level.
+@HiveType(typeId: 10)
+enum PlayerLevel {
+  @HiveField(0)
+  beginner,
+  @HiveField(1)
+  intermediate,
+  @HiveField(2)
+  advanced;
+
+  bool operator >=(PlayerLevel other) => index >= other.index;
+}
+
+/// How the app works out which note is sounding — see `PitchTracker`.
+@HiveType(typeId: 11)
+enum PitchAlgorithm {
+  @HiveField(0)
+  hybrid,
+  @HiveField(1)
+  yin,
+  @HiveField(2)
+  mpm,
+}
+
 /// App-wide settings. Stored as a single record in the `appSettings` Hive
 /// box under a fixed key (see `ProgressRepository.settingsKey`) — there's
 /// only ever one of these.
@@ -26,6 +51,8 @@ class AppSettings extends HiveObject {
     this.showTechnicalFeedback = false,
     this.colorPaletteId = 'brass',
     this.fontScale = 1.0,
+    this.level = PlayerLevel.beginner,
+    this.pitchAlgorithm = PitchAlgorithm.hybrid,
   });
 
   /// Which harp config to use (see `harp_config.dart`). Only "C" exists
@@ -68,6 +95,12 @@ class AppSettings extends HiveObject {
   @HiveField(7)
   double fontScale;
 
+  @HiveField(8)
+  PlayerLevel level;
+
+  @HiveField(9)
+  PitchAlgorithm pitchAlgorithm;
+
   /// A fresh copy with the given fields replaced. Used by
   /// `SettingsNotifier` so each change produces a genuinely new object —
   /// Riverpod only notifies watchers when the state reference actually
@@ -82,6 +115,8 @@ class AppSettings extends HiveObject {
     bool? showTechnicalFeedback,
     String? colorPaletteId,
     double? fontScale,
+    PlayerLevel? level,
+    PitchAlgorithm? pitchAlgorithm,
   }) {
     return AppSettings(
       harpKey: harpKey ?? this.harpKey,
@@ -93,6 +128,8 @@ class AppSettings extends HiveObject {
           showTechnicalFeedback ?? this.showTechnicalFeedback,
       colorPaletteId: colorPaletteId ?? this.colorPaletteId,
       fontScale: fontScale ?? this.fontScale,
+      level: level ?? this.level,
+      pitchAlgorithm: pitchAlgorithm ?? this.pitchAlgorithm,
     );
   }
 }

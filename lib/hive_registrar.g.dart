@@ -15,6 +15,8 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(AppThemeModeAdapter());
     registerAdapter(ContentItemAdapter());
     registerAdapter(ContentLevelAdapter());
+    registerAdapter(PitchAlgorithmAdapter());
+    registerAdapter(PlayerLevelAdapter());
     registerAdapter(ProgressNoteAdapter());
     registerAdapter(SkillNodeProgressAdapter());
     registerAdapter(SkillNodeStatusAdapter());
@@ -29,6 +31,8 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
     registerAdapter(AppThemeModeAdapter());
     registerAdapter(ContentItemAdapter());
     registerAdapter(ContentLevelAdapter());
+    registerAdapter(PitchAlgorithmAdapter());
+    registerAdapter(PlayerLevelAdapter());
     registerAdapter(ProgressNoteAdapter());
     registerAdapter(SkillNodeProgressAdapter());
     registerAdapter(SkillNodeStatusAdapter());

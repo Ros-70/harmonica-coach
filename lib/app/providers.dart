@@ -8,8 +8,8 @@ import '../data/models/content_item.dart';
 import '../data/models/progress_note.dart';
 import '../data/models/skill_node_progress.dart';
 import '../data/models/test_attempt.dart';
-import '../services/audio_capture_service.dart';
 import '../services/ingestion_service.dart';
+import '../services/listening_service.dart';
 import '../services/notification_service.dart';
 import '../services/pitch/practice_engine.dart';
 import '../services/progress_repository.dart';
@@ -30,11 +30,10 @@ final ingestionServiceProvider = Provider<IngestionService>(
   (ref) => IngestionService(),
 );
 
-/// One shared [AudioCaptureService]/microphone per app lifetime, so
-/// practice mode isn't opening and closing the recorder on every
-/// rebuild. Disposed when the provider itself is disposed (app shutdown).
-final audioCaptureServiceProvider = Provider<AudioCaptureService>((ref) {
-  final service = AudioCaptureService();
+/// One shared microphone for the whole app: starting to listen on one
+/// screen always ends any earlier listening.
+final listeningServiceProvider = Provider<ListeningService>((ref) {
+  final service = ListeningService();
   ref.onDispose(service.dispose);
   return service;
 });
@@ -246,6 +245,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   void setFontScale(double scale) =>
       _applyAndSave(state.copyWith(fontScale: scale));
+
+  void setLevel(PlayerLevel level) =>
+      _applyAndSave(state.copyWith(level: level));
+
+  void setPitchAlgorithm(PitchAlgorithm algorithm) =>
+      _applyAndSave(state.copyWith(pitchAlgorithm: algorithm));
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(

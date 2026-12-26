@@ -3,7 +3,7 @@
 Read this file first in any new or resumed session. It says where things
 stand, right now, in plain language.
 
-## Current version: v1.1 released (levels, bend trainer, new look)
+## Current version: v1.1.1 released (v1.1 plus a listening fix)
 
 **In progress:** the owner-approved Intermediate/Advanced expansion. v1.1
 is built and waiting for the owner to try it on a real harp. v1.2 is next
@@ -54,7 +54,7 @@ graphic tree view) remain explicitly out of scope, not started.
 
 ## Checks (all passing)
 - `flutter analyze` — no issues.
-- `flutter test` — all 393 tests pass: 384 that need no screen, and 9
+- `flutter test` — all 394 tests pass: 385 that need no screen, and 9
   widget tests (5 walk through the app, 4 cover the bend trainer and
   switching the microphone off).
   - **Known container quirk, not an app bug:** the headless
@@ -106,6 +106,19 @@ the next two sections): the widget-test shutdown hang is a container
 quirk, not a code bug; and Hive box writes hang forever if awaited
 inside a `testWidgets` body in this environment (also not an app bug —
 see below).
+
+## Fixed in v1.1.1: other sounds stopped the listening
+The `record` plugin's default asks Android for "audio focus": it stops
+other apps' sound, and pauses the recording for good when anything else
+plays, even a notification. `microphoneConfig()` now sets
+`AudioInterruptionMode.none`. Found when the owner, who can't bend notes
+yet, asked to test with a recording on the same phone. They were sent
+three computer-made MP3s (2 draw ½ step, 3 draw 1 step, all plain notes);
+fed straight into the engine, all three methods land 8 of 8 bends and name
+every plain note.
+
+**Remember:** the owner is learning and cannot bend yet, so never rely on
+them to confirm bends (or overblows, chords, octaves) by playing.
 
 ## Built: v1.1 (levels, listening engine, bend trainer, new look)
 **Listening engine.** `ListeningService` opens the microphone and runs the

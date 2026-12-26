@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:harmonica_coach/data/models/app_settings.dart';
 import 'package:harmonica_coach/services/listening_service.dart';
 import 'package:harmonica_coach/services/pitch/pitch_analyzer.dart';
+import 'package:record/record.dart';
 
 import 'support/synthetic_signal.dart';
 
@@ -80,6 +81,10 @@ void main() {
     await starting;
 
     expect(microphone.isOn(0), isFalse);
+  });
+
+  test('other apps playing sound never pause the listening', () {
+    expect(microphoneConfig().audioInterruption, AudioInterruptionMode.none);
   });
 
   test('a refused permission gives null', () async {

@@ -8,6 +8,19 @@ import 'package:record/record.dart';
 import '../data/models/app_settings.dart';
 import 'pitch/pitch_analyzer.dart';
 
+/// How the microphone is opened.
+///
+/// `AudioInterruptionMode.none` matters: with the plugin's default, starting
+/// to listen stops other apps' music, and any later sound (even a message
+/// ping) silently freezes the recording.
+RecordConfig microphoneConfig({int? bufferBytes}) => RecordConfig(
+  encoder: AudioEncoder.pcm16bits,
+  sampleRate: pitchSampleRateHz,
+  numChannels: 1,
+  streamBufferSize: bufferBytes,
+  audioInterruption: AudioInterruptionMode.none,
+);
+
 /// Listens through the microphone and reports the pitch being played.
 ///
 /// Permission is requested only when [start] is called, which only happens
@@ -58,12 +71,7 @@ class ListeningService {
     for (final bufferBytes in [4096, 8192, null]) {
       try {
         return await recorder.startStream(
-          RecordConfig(
-            encoder: AudioEncoder.pcm16bits,
-            sampleRate: pitchSampleRateHz,
-            numChannels: 1,
-            streamBufferSize: bufferBytes,
-          ),
+          microphoneConfig(bufferBytes: bufferBytes),
         );
       } on PlatformException {
         if (bufferBytes == null) rethrow;

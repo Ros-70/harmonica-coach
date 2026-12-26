@@ -150,3 +150,9 @@ All notable changes to Harmonica Coach, in plain language.
 - **Fixed:** the microphone stayed on if you left a test part-way through;
   two quick settings changes could lose the first; part of the lesson page
   ran off small screens with large text.
+
+## v1.1.1 — `releases/HarmonicaCoach-v1.1.1.apk`
+- **Fixed:** starting to listen stopped any music playing in another app,
+  and a later sound, such as a message ping, froze the bend trainer until
+  you tapped Stop. The app now keeps listening whatever else is playing,
+  so it can also listen to a recording played on the same phone.

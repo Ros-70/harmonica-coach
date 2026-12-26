@@ -13,7 +13,7 @@
   on a 10-hole diatonic harmonica, using a guided skill tree, hand-curated
   content, and a listening engine that hears what you play and gives objective
   feedback.
-- **Status:** v1.1 released (`releases/HarmonicaCoach-v1.1.apk`): three
+- **Status:** v1.1.1 released (`releases/HarmonicaCoach-v1.1.1.apk`): three
   levels, live bend trainer, faster listening, new look. v1.2 is next in
   the approved expansion — see BUILD_LOG.md, "Next".
 - **Date started:** 23 October 2026

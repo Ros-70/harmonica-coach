@@ -5,7 +5,7 @@ step by step — and, from Practice mode onward, actually listens to you
 play and tells you how close you are. Three levels, from complete
 beginner to a live trainer for bending notes.
 
-**Status:** v1.1. The release is `releases/HarmonicaCoach-v1.1.apk` — see
+**Status:** v1.1.1. The release is `releases/HarmonicaCoach-v1.1.1.apk` — see
 `releases/RELEASE_NOTES.md` for what's in it and a checklist for trying
 it on your phone.
 

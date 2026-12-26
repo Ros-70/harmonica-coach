@@ -1,6 +1,6 @@
-# Harmonica Coach — v1.1
+# Harmonica Coach — v1.1.1
 
-The app file is **`HarmonicaCoach-v1.1.apk`**. Install it straight over
+The app file is **`HarmonicaCoach-v1.1.1.apk`**. Install it straight over
 your current version: your progress, notes, videos and test history stay.
 
 ## What's new
@@ -23,6 +23,8 @@ your current version: your progress, notes, videos and test history stay.
   care guide, Help and Settings are under More.
 
 ## Fixed
+- (v1.1.1) Listening no longer stops music in other apps, and a message
+  ping no longer freezes the bend trainer.
 - Leaving a test part-way through left the microphone switched on until
   you listened again. Nothing was recorded or sent, but it should have
   switched off, and now does.
@@ -49,6 +51,10 @@ your current version: your progress, notes, videos and test history stay.
 
 If something doesn't behave as described, note which step and what
 happened instead.
+
+**Can't bend yet?** Play a recording of a bend out loud, on this phone or
+another one, and let the trainer listen to that. It must be a C harp on its
+own, one note at a time, with no backing music. Headphones out.
 
 ## Known limits
 - **C harps only.**

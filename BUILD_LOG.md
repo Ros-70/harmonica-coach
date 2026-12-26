@@ -85,7 +85,9 @@ real release is v0.3, not a v0.2 fallback.
 ## Next (approved by the owner, C harp only)
 Current features stay as the Beginner level; levels can be switched any
 time and nothing is locked.
-1. **Sample screens** for the new look, for the owner to approve.
+1. **Sample screens** for the new look: drawn, waiting for the owner's
+   approval — https://claude.ai/artifact/At18v6eqmnzSkejR2BWvU8 (private
+   to the owner). Do not build v1.1's screens before they approve.
 2. **v1.1** — faster engine (YIN, MPM and a Hybrid of both; overlapping
    windows, off the UI thread), level selector, new look, live bend
    trainer (Intermediate).

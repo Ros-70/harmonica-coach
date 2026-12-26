@@ -14,11 +14,15 @@ class CentsGauge extends StatelessWidget {
     super.key,
     required this.cents,
     this.maxCents = 50,
+    this.inTuneCents = 10,
     this.size = 220,
   });
 
   final double? cents;
   final double maxCents;
+
+  /// Half-width of the coloured "in tune" band.
+  final double inTuneCents;
   final double size;
 
   @override
@@ -31,6 +35,7 @@ class CentsGauge extends StatelessWidget {
         painter: _CentsGaugePainter(
           cents: cents,
           maxCents: maxCents,
+          inTuneCents: inTuneCents,
           trackColor: colors.surfaceContainerHighest,
           centerColor: colors.primary,
           offColor: colors.error,
@@ -45,6 +50,7 @@ class _CentsGaugePainter extends CustomPainter {
   _CentsGaugePainter({
     required this.cents,
     required this.maxCents,
+    required this.inTuneCents,
     required this.trackColor,
     required this.centerColor,
     required this.offColor,
@@ -53,6 +59,7 @@ class _CentsGaugePainter extends CustomPainter {
 
   final double? cents;
   final double maxCents;
+  final double inTuneCents;
   final Color trackColor;
   final Color centerColor;
   final Color offColor;
@@ -81,15 +88,13 @@ class _CentsGaugePainter extends CustomPainter {
       trackPaint,
     );
 
-    // A narrower, colored "in tune" band in the middle third of the arc.
+    // A narrower, colored "in tune" band in the middle of the arc.
     final bandPaint = Paint()
       ..color = centerColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 14
       ..strokeCap = StrokeCap.round;
-    const bandSweep =
-        sweepAngle /
-        5; // middle ~20% of the arc = roughly +/-10 cents of maxCents=50
+    final bandSweep = sweepAngle * inTuneCents / maxCents;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       startAngle + sweepAngle / 2 - bandSweep / 2,
@@ -151,5 +156,7 @@ class _CentsGaugePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CentsGaugePainter oldDelegate) =>
-      oldDelegate.cents != cents;
+      oldDelegate.cents != cents ||
+      oldDelegate.maxCents != maxCents ||
+      oldDelegate.inTuneCents != inTuneCents;
 }

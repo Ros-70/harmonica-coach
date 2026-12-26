@@ -3,7 +3,11 @@
 Read this file first in any new or resumed session. It says where things
 stand, right now, in plain language.
 
-## Current version: v1.0 released — the full original plan is built
+## Current version: v1.0.1 released (bending fix)
+
+**In progress:** the owner approved an Intermediate/Advanced expansion
+(see "Next"). v1.0.1 is its first stage; sample screens come next and
+need the owner's approval before they are built.
 
 ## Status
 v0.1 through v1.0 are all built, tested, and released. The v0.3 round
@@ -50,7 +54,7 @@ graphic tree view) remain explicitly out of scope, not started.
 
 ## Checks (all passing)
 - `flutter analyze` — no issues.
-- `flutter test` — all tests pass: 345 pure-Dart tests (harp
+- `flutter test` — all tests pass: 353 pure-Dart tests (harp
   frequency/cents math, scheduling rule — including the new adaptive
   cases, YouTube link parsing, test-mode scoring, 280+ synthetic-signal
   single-note pitch-detection tests, and 27 new bend-detection tests
@@ -78,14 +82,27 @@ graphic tree view) remain explicitly out of scope, not started.
 Not needed — v0.3's listening engine passed its required tests, so the
 real release is v0.3, not a v0.2 fallback.
 
-## Next
-The original build brief's full scope (v0.1 through v1.0) is now
-complete. There is no next development queued — v2.x items (full
-tune/sequence recognition, additional harp keys, a web-refresh
-suggestion feature, a graphic tree-style progress view) are explicitly
-out of scope per the build brief, and weren't started. A future session
-should treat any further work as a fresh request from the owner, not an
-assumed continuation.
+## Next (approved by the owner, C harp only)
+Current features stay as the Beginner level; levels can be switched any
+time and nothing is locked.
+1. **Sample screens** for the new look, for the owner to approve.
+2. **v1.1** — faster engine (YIN, MPM and a Hybrid of both; overlapping
+   windows, off the UI thread), level selector, new look, live bend
+   trainer (Intermediate).
+3. **v1.2** — Advanced: overblows, overdraws, chords, double stops,
+   octaves (Basic Pitch model, run on the phone), and technique names
+   such as "Octave 1B 4B (tongue block)".
+4. **v1.3** — follow-a-tune, name-that-tune from the app's own library
+   (about 10 public-domain tunes plus tabs the owner types in), and a
+   tree-style progress view.
+
+Useful facts already established: on a C harp every natural note, bend,
+overblow and overdraw has its own pitch except hole 2 draw / hole 3
+blow, so pitch alone names the technique. Basic Pitch 0.4.0 is Apache
+2.0, a 0.2 MB `.tflite`, takes 2-second 22,050 Hz windows, and on
+synthetic harp tones got 20/20 single notes, 18/18 double stops, 13/16
+three-hole chords and 12/14 octaves (note output averaged, threshold
+0.3) before adding any knowledge of the harp's layout.
 
 ## Open problems
 None blocking. The two things worth remembering (see "Checks" above and
@@ -93,6 +110,33 @@ the next two sections): the widget-test shutdown hang is a container
 quirk, not a code bug; and Hive box writes hang forever if awaited
 inside a `testWidgets` body in this environment (also not an app bug —
 see below).
+
+## Fixed in v1.0.1: every bend target was half its real depth
+**Root cause:** `bendStepsSemitones` held 0.5/1.0/1.5 — fractions of a
+*whole step* — while the engine read them as *semitones*. A half step IS
+one semitone, so the values must be 1/2/3. The tests passed because they
+worked out their expected pitch from the same wrong numbers.
+`test/bend_detection_test.dart` now uses hand-written published note
+frequencies, plus a physical rule (a hole's deepest bend stops one
+semitone above its other note); 26 of its 27 tests fail on the old data.
+
+**Also fixed:** scoring averaged the whole window, so the slide into a
+bend made a correct bend fail — now the best-held half second counts
+(`_scoreBend`), in a 5-second window. The dial's range now reaches the
+unbent note.
+
+**Old results:** `TestAttempt.scoringVersion` (missing on old records =
+1) marks v1.0 bending tests as not counted; nothing is deleted.
+
+**Build notes:** `scripts/setup_toolchain.sh` now pins Flutter 3.47.7;
+"latest stable" had moved to 3.50.4, which deprecates the bundled
+Material library. If Gradle says a plugin or file "could not be
+resolved", look for HTTP 429 (Maven Central rate limit) and simply
+re-run every minute or so: each try keeps what it downloaded.
+
+The v1.0 and polish rounds' "345 tests" left out
+`settings_notifier_test.dart` by mistake. Run them all with
+`flutter test $(ls test/*_test.dart | grep -v widget_smoke)`.
 
 ## Built: v0.4 + v1.0 (test mode, adaptive scheduling, bend accuracy)
 The owner, after trying the v0.3.1 feedback round, asked to "proceed to

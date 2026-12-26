@@ -76,6 +76,10 @@ beginner who doesn't know why.
   instead (pattern: `test/settings_notifier_test.dart`); keep
   `testWidgets` tests to UI structure/navigation that doesn't need a
   Hive write to actually resolve.
+- Tests of musical facts (pitches, bend depths, tunings) must compare
+  against hand-written published values, never against numbers derived
+  from the app's own data. v1.0 shipped every bend target at half depth
+  because app and tests shared one mistake (see BUILD_LOG.md).
 - If you ever change `namespace` or `applicationId` in
   `android/app/build.gradle.kts`: also move every Kotlin/Java source file
   under `android/app/src/main/kotlin/` (or `java/`) to match, and update

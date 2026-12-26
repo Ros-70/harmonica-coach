@@ -65,13 +65,17 @@ PracticeSuggestion? suggestNextPractice(
     );
   }
 
-  if (allTestAttempts.isEmpty) {
+  final usableAttempts = allTestAttempts
+      .where((a) => !a.hasWrongBendTargets)
+      .toList();
+
+  if (usableAttempts.isEmpty) {
     final node = candidates.first;
     return _suggestionFor(node, byId[node.id]!.status, null);
   }
 
   final latestAttemptByNode = <String, TestAttempt>{};
-  for (final attempt in allTestAttempts) {
+  for (final attempt in usableAttempts) {
     final current = latestAttemptByNode[attempt.nodeId];
     if (current == null || attempt.timestamp.isAfter(current.timestamp)) {
       latestAttemptByNode[attempt.nodeId] = attempt;

@@ -121,3 +121,17 @@ All notable changes to Harmonica Coach, in plain language.
   from before a feature existed (two lesson lines still said "once
   practice mode is available" even though it's been built since v0.3;
   a glossary entry mentioned an internal version number).
+
+## v1.0.1 (bending fix) — `releases/HarmonicaCoach-v1.0.1.apk`
+- **Fixed: the Bending test aimed at half the real bend depth.** For
+  example, a "half step" on hole 2 draw lowers the pitch by 100 cents
+  (100 cents = one semitone), but v1.0 aimed for 50, so correct bends
+  were marked wrong. All 12 bend targets are corrected.
+- **Fixed: sliding into a bend counted against you.** The test now gives
+  you 5 seconds and scores the half second you held best.
+- The dial covers the whole distance from the plain note to the bend.
+- Bending tests taken in v1.0 stay in your history, marked "Not
+  counted", and no longer affect "what to practise next".
+- Lesson and Help wording corrected: Practice mode does not measure
+  bends (the Bending test does), and the lesson now lists which holes
+  bend and how far.

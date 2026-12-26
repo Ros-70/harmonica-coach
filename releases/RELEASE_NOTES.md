@@ -1,9 +1,19 @@
-# Harmonica Coach — v1.0
+# Harmonica Coach — v1.0.1
+
+**New in v1.0.1: the Bending test is fixed.** v1.0 asked for only half
+the correct bend depth, so good bends were marked wrong. Please check:
+- [ ] Take the Bending test. Slide into each bend and hold it for about
+  half a second. A bend that sounds right should now be marked correct.
+- [ ] The needle should start at the "sharp" side on the plain note and
+  move to the middle as you bend.
+- [ ] Older Bending tests should say "Not counted" in the history.
+
+Everything below describes the app as a whole.
 
 This is the full build described in the original plan — v0.1 through
-v1.0, everything in one app, in one APK: **`HarmonicaCoach-v1.0.apk`**.
-It installs right over the earlier `HarmonicaCoach-v0.3.apk` (same
-signing key), so your existing progress, notes, and videos stay put.
+v1.0, everything in one app, in one APK:
+**`HarmonicaCoach-v1.0.1.apk`**. It installs right over any earlier
+version (same signing key), so your existing progress, notes, and videos stay put.
 
 It's an offline-first app for learning 10-hole diatonic harmonica (the
 "C-key, 10-hole" kind — the common, beginner kind). Almost everything
@@ -171,7 +181,7 @@ progress view — is explicitly future work (v2.x), not started here.
 
 ## How to check this on your phone
 
-You'll need the APK file (`HarmonicaCoach-v1.0.apk`) on your phone, with
+You'll need the APK file (`HarmonicaCoach-v1.0.1.apk`) on your phone, with
 "install from unknown sources" allowed for whichever app you use to open
 it (your file manager, or a cable-transfer tool) — this is normal for an
 app installed outside the Play Store. Installing it over the v0.3 APK

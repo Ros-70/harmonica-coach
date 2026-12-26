@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmonica_coach/data/harp/c_key_harp.dart';
+import 'package:harmonica_coach/data/harp/harp_config.dart';
 import 'package:harmonica_coach/services/pitch/practice_engine.dart';
 
 import 'support/synthetic_signal.dart';
@@ -8,130 +9,88 @@ const double _sampleRateHz = 44100;
 const int _sampleCount = 4096;
 const _engine = PracticeEngine(harpConfig: cKeyHarp);
 
-/// The exact frequency a bend of [semitones] below [baseFrequencyHz]
-/// produces — mirrors `PracticeEngine.analyzeBend`'s own math, used here
-/// only to build a synthetic test signal at that target.
-double _bentFrequency(double baseFrequencyHz, double semitones) {
-  return withCentsOffset(baseFrequencyHz, -semitones * 100);
-}
+/// The real note each bend must reach, as published equal-tempered
+/// frequencies (A4 = 440). Written out by hand on purpose: v1.0 shipped
+/// with every target at half depth because these tests derived their
+/// expected pitch from the same wrong numbers as the app.
+const _bends = [
+  (hole: 1, breath: Breath.draw, step: 0, note: 'Db4', hz: 277.18),
+  (hole: 2, breath: Breath.draw, step: 0, note: 'F#4', hz: 369.99),
+  (hole: 2, breath: Breath.draw, step: 1, note: 'F4', hz: 349.23),
+  (hole: 3, breath: Breath.draw, step: 0, note: 'Bb4', hz: 466.16),
+  (hole: 3, breath: Breath.draw, step: 1, note: 'A4', hz: 440.00),
+  (hole: 3, breath: Breath.draw, step: 2, note: 'Ab4', hz: 415.30),
+  (hole: 4, breath: Breath.draw, step: 0, note: 'Db5', hz: 554.37),
+  (hole: 6, breath: Breath.draw, step: 0, note: 'Ab5', hz: 830.61),
+  (hole: 8, breath: Breath.blow, step: 0, note: 'Eb6', hz: 1244.51),
+  (hole: 9, breath: Breath.blow, step: 0, note: 'F#6', hz: 1479.98),
+  (hole: 10, breath: Breath.blow, step: 0, note: 'B6', hz: 1975.53),
+  (hole: 10, breath: Breath.blow, step: 1, note: 'Bb6', hz: 1864.66),
+];
 
-void main() {
-  group(
-    'bend-accuracy detection (v1.0): every standard bend target, clean and noisy',
-    () {
-      // Required by the build brief's v1.0 phase: extend the synthetic
-      // tests to cover every standard bend target from Section 3 — every
-      // bendable hole/breath, at every one of its standard depths.
-      for (final tone in cKeyHarp.tones.where((t) => t.isBendable)) {
-        for (final depth in tone.bendStepsSemitones) {
-          final targetFrequency = _bentFrequency(tone.frequencyHz, depth);
+HoleTone _tone(int hole, Breath breath) =>
+    cKeyHarp.tones.firstWhere((t) => t.hole == hole && t.breath == breath);
 
-          test(
-            '${tone.label}, bent exactly $depth semitone(s), clean signal reads ~0 cents',
-            () {
-              final signal = generateHarmonicRichTone(
-                frequencyHz: targetFrequency,
-                sampleRateHz: _sampleRateHz,
-                sampleCount: _sampleCount,
-              );
-              final reading = _engine.analyzeBend(
-                signal,
-                _sampleRateHz,
-                baseTone: tone,
-                bendSemitones: depth,
-              );
-              expect(
-                reading,
-                isNotNull,
-                reason: 'expected a pitch to be detected for a clean bend tone',
-              );
-              expect(reading!.cents, closeTo(0, 5));
-            },
-          );
-
-          test(
-            '${tone.label}, bent exactly $depth semitone(s), with background noise reads ~0 cents',
-            () {
-              final signal = addNoise(
-                generateHarmonicRichTone(
-                  frequencyHz: targetFrequency,
-                  sampleRateHz: _sampleRateHz,
-                  sampleCount: _sampleCount,
-                ),
-                amplitude: 0.03,
-                seed: tone.hole * 10 + (depth * 10).round(),
-              );
-              final reading = _engine.analyzeBend(
-                signal,
-                _sampleRateHz,
-                baseTone: tone,
-                bendSemitones: depth,
-              );
-              expect(reading, isNotNull);
-              expect(reading!.cents, closeTo(0, 12));
-            },
-          );
-        }
-      }
-    },
-  );
-
-  group('bend direction sanity checks', () {
-    final tone = cKeyHarp.tones.firstWhere(
-      (t) => t.hole == 3 && t.breath.name == 'draw',
+BendReading? _analyze(List<double> signal, HoleTone tone, double depth) =>
+    _engine.analyzeBend(
+      signal,
+      _sampleRateHz,
+      baseTone: tone,
+      bendSemitones: depth,
     );
 
-    test('playing the unbent note reads as "not bent enough" (positive cents)', () {
-      // Hole 3 draw's full bend targets are 0.5/1.0/1.5 semitones down;
-      // playing the plain, unbent note against a 1.0-semitone bend
-      // target should read sharp of that target by ~100 cents.
-      final signal = generateHarmonicRichTone(
-        frequencyHz: tone.frequencyHz,
-        sampleRateHz: _sampleRateHz,
-        sampleCount: _sampleCount,
+List<double> _play(double hz) => generateHarmonicRichTone(
+  frequencyHz: hz,
+  sampleRateHz: _sampleRateHz,
+  sampleCount: _sampleCount,
+);
+
+void main() {
+  test('the table covers every bend in the harp config', () {
+    final configured = cKeyHarp.tones.expand((t) => t.bendStepsSemitones);
+    expect(configured.length, _bends.length);
+  });
+
+  test('the deepest bend stops a semitone above the other note in the hole', () {
+    // How a Richter harp physically works, independent of our data.
+    for (final tone in cKeyHarp.tones.where((t) => t.isBendable)) {
+      final other = cKeyHarp.tones.firstWhere(
+        (t) => t.hole == tone.hole && t.breath != tone.breath,
       );
-      final reading = _engine.analyzeBend(
-        signal,
-        _sampleRateHz,
-        baseTone: tone,
-        bendSemitones: 1.0,
+      final gap = centsBetween(tone.frequencyHz, other.frequencyHz) / 100;
+      expect(tone.bendStepsSemitones.last, closeTo(gap - 1, 0.01));
+    }
+  });
+
+  for (final b in _bends) {
+    final tone = _tone(b.hole, b.breath);
+
+    test('${tone.label} bend ${b.step + 1} is on target at ${b.note}', () {
+      final depth = tone.bendStepsSemitones[b.step];
+
+      final clean = _analyze(_play(b.hz), tone, depth);
+      expect(clean!.cents, closeTo(0, 5));
+      expect(clean.plainFeedback, contains('Right on target'));
+
+      final noisy = _analyze(
+        addNoise(_play(b.hz), amplitude: 0.03, seed: b.hole * 10 + b.step),
+        tone,
+        depth,
       );
-      expect(reading, isNotNull);
-      expect(reading!.cents, closeTo(100, 5));
-      expect(reading.plainFeedback, isNot(contains('Right on target')));
+      expect(noisy!.cents, closeTo(0, 12));
     });
 
-    test('bending past the target reads as negative cents', () {
-      // Bend a full extra semitone past the 1.0-semitone target.
-      final signal = generateHarmonicRichTone(
-        frequencyHz: _bentFrequency(tone.frequencyHz, 2.0),
-        sampleRateHz: _sampleRateHz,
-        sampleCount: _sampleCount,
-      );
-      final reading = _engine.analyzeBend(
-        signal,
-        _sampleRateHz,
-        baseTone: tone,
-        bendSemitones: 1.0,
-      );
-      expect(reading, isNotNull);
-      expect(reading!.cents, closeTo(-100, 5));
+    test('${tone.label} unbent is reported as short of ${b.note}', () {
+      final depth = tone.bendStepsSemitones[b.step];
+      final reading = _analyze(_play(tone.frequencyHz), tone, depth);
+      expect(reading!.cents, closeTo((b.step + 1) * 100, 5));
+      expect(reading.plainFeedback, contains('Still a fair way'));
     });
+  }
 
-    test('exactly on the bend target gives encouraging feedback', () {
-      final signal = generateHarmonicRichTone(
-        frequencyHz: _bentFrequency(tone.frequencyHz, 1.0),
-        sampleRateHz: _sampleRateHz,
-        sampleCount: _sampleCount,
-      );
-      final reading = _engine.analyzeBend(
-        signal,
-        _sampleRateHz,
-        baseTone: tone,
-        bendSemitones: 1.0,
-      );
-      expect(reading, isNotNull);
-      expect(reading!.plainFeedback, contains('Right on target'));
-    });
+  test('bending past the target reads as negative cents', () {
+    final tone = _tone(3, Breath.draw);
+    final reading = _analyze(_play(415.30), tone, tone.bendStepsSemitones[0]);
+    expect(reading!.cents, closeTo(-200, 5));
   });
 }

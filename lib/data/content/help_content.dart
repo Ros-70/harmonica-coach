@@ -41,7 +41,7 @@ const List<HelpTopic> helpTopics = [
         'pick any note, listen to feedback, repeat as many times as you '
         "like, with nothing saved. It's always available for every note "
         "on the harmonica, any time. Test mode is different: it's a "
-        'short, scored check for one topic at a time (5 notes in a row), '
+        'short, scored check for one topic at a time (up to 5 notes in a row), '
         "and every attempt is saved so you can see how you're doing over "
         "time. Think of Practice mode as rehearsal and Test mode as a "
         'quick check-in — neither is required to use the other.',
@@ -63,8 +63,8 @@ const List<HelpTopic> helpTopics = [
     body:
         'Open any topic other than Orientation & Anatomy (Test mode '
         'unlocks once Orientation is marked complete), scroll down to '
-        '"Test mode," and tap "Take a test." You\'ll be asked to play 5 '
-        'notes in a row, each with its own short countdown — just like '
+        '"Test mode," and tap "Take a test." You\'ll be asked to play up '
+        'to 5 notes in a row, each with its own short countdown — just like '
         'Practice mode, one note at a time. At the end you get a score '
         'out of 100: a blend of how many notes you got right and how '
         'steady (close to dead-on-pitch) the ones you did hit were. That '
@@ -80,8 +80,10 @@ const List<HelpTopic> helpTopics = [
         'step") rather than just play it plainly. The dial and verdict '
         'work the same way, just measuring distance from the bend target '
         'instead of the plain note — center the needle by bending '
-        'further or easing back, the same idea as Practice mode, just '
-        "aimed at a bent pitch instead of an open one. Bending takes "
+        'further or easing back. You get 5 seconds: slide into the bend, '
+        'then hold it steady for about half a second. Only the part you '
+        'held best is scored, so the slide down never counts against '
+        'you. Practice mode doesn\'t measure bends. Bending takes '
         "real practice, so don't read a low score here as something "
         "being wrong with the app — it can take weeks even for players "
         "doing everything right.",
@@ -105,8 +107,8 @@ const List<HelpTopic> helpTopics = [
         'plus a quick 1-5 rating for how that session went — there\'s no '
         'right way to use this, it\'s just for you. Every note you\'ve '
         'written shows up both on that topic\'s own page and on the '
-        'overall Notes tab. Tap an existing note (on either screen) to '
-        'edit or delete it.',
+        'overall Notes tab. Tap the three dots beside a note (on either '
+        'screen) to edit or delete it.',
   ),
   HelpTopic(
     title: 'How do I add and manage videos?',

@@ -164,8 +164,10 @@ const List<SkillNodeDef> skillNodes = [
         '[[Bending::bend]] a note: changing the shape of your mouth and '
         'throat (not the air pressure) to lower its pitch below its '
         'normal, unbent value, without switching to a different hole. '
-        'Only certain holes bend, and each has a standard maximum depth — '
-        'see the Bending node for the exact chart.',
+        'Only certain holes bend, and each only goes so far. On draw: '
+        'holes 1, 4 and 6 bend a half step, hole 2 up to a whole step, '
+        'and hole 3 up to a step and a half. On blow: holes 8 and 9 bend '
+        'a half step, and hole 10 up to a whole step.',
     whyItMatters:
         'Bent notes are essential for blues phrasing, and they fill in '
         "melody notes the harmonica doesn't otherwise have sitting at a "
@@ -175,9 +177,10 @@ const List<SkillNodeDef> skillNodes = [
         'steady draw, then gradually change the back of your tongue and '
         'throat shape (a bit like sliding from an "ee" sound toward an '
         '"oh" sound, or slowly dropping your jaw) until the pitch drops. '
-        'Use Practice mode\'s live feedback, or this node\'s test, to see '
-        'how far you have actually bent compared to the target, and adjust '
-        'gradually rather than guessing by ear alone.',
+        'Use the test on this page (not Practice mode, which only checks '
+        'plain, unbent notes) to see how far you have actually bent '
+        'compared to the target, and adjust gradually rather than '
+        'guessing by ear alone.',
     commonMistakes:
         "Forcing it with more air pressure instead of mouth shape — that "
         'just gets louder and more distorted, not lower in pitch. Losing '

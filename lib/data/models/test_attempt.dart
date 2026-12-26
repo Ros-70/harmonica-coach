@@ -29,7 +29,7 @@ class TestNoteResult {
   String breath;
 
   /// 0 for a plain, unbent target. For a bend target (v1.0), the
-  /// intended bend depth in semitones (0.5/1.0/1.5 — see
+  /// intended bend depth in semitones (1/2/3 — see
   /// `node_test_notes.dart`).
   @HiveField(2)
   double bendSemitones;
@@ -54,6 +54,10 @@ class TestNoteResult {
   bool get isBend => bendSemitones > 0;
 }
 
+/// Bumped when a change makes older scores not comparable. Version 1
+/// (app v1.0) aimed bend targets at half their real depth.
+const currentTestScoringVersion = 2;
+
 /// One completed, scored run through a short sequence of target notes
 /// for one skill node — test mode's record, as opposed to Practice
 /// mode's ungraded, unsaved attempts. Stored in the `testAttempts` Hive
@@ -67,6 +71,7 @@ class TestAttempt extends HiveObject {
     required this.nodeId,
     required this.timestamp,
     required this.results,
+    this.scoringVersion = currentTestScoringVersion,
   });
 
   @HiveField(0)
@@ -80,6 +85,15 @@ class TestAttempt extends HiveObject {
 
   @HiveField(3)
   List<TestNoteResult> results;
+
+  /// Records saved before this field existed read back as version 1.
+  @HiveField(4, defaultValue: 1)
+  int scoringVersion;
+
+  /// True for bending tests saved by v1.0, whose targets were wrong. Kept
+  /// in the history, but never used to suggest what to practise.
+  bool get hasWrongBendTargets =>
+      scoringVersion < 2 && results.any((r) => r.isBend);
 
   /// Fraction of targets played correctly, 0.0-1.0.
   double get accuracy => results.isEmpty

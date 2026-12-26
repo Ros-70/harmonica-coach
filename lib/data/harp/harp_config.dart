@@ -36,12 +36,9 @@ class HoleTone {
   final double frequencyHz;
 
   /// Standard bend depths available on this hole/breath, in semitones
-  /// (0.5 = half step, 1.0 = whole step, 1.5 = a step and a half). Empty
-  /// if this hole/breath has no standard bend. Bends always lower the
-  /// pitch from its unbent value.
-  ///
-  /// Not used by v0.3 (single-note detection only) — stored now so v1.0's
-  /// bend-accuracy detection can read it without redesigning this config.
+  /// (1 = half step, 2 = whole step, 3 = a step and a half — a semitone
+  /// *is* a half step). Empty if this hole/breath has no standard bend.
+  /// Bends always lower the pitch from its unbent value.
   final List<double> bendStepsSemitones;
 
   /// A short label a beginner-facing screen can show, e.g. "Hole 2 draw".

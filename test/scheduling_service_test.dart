@@ -127,6 +127,43 @@ void main() {
       expect(suggestion!.nodeId, 'clean-single-notes');
     });
 
+    test('ignores v1.0 bending tests, whose targets were wrong', () {
+      final all = [
+        for (final n in skillNodes)
+          _progress(
+            n.id,
+            n.id == 'bending' || n.id == 'positions-improvisation'
+                ? SkillNodeStatus.available
+                : SkillNodeStatus.completed,
+          ),
+      ];
+      TestAttempt bendTest(int version) => TestAttempt(
+        id: 'v$version',
+        nodeId: 'bending',
+        timestamp: DateTime.now(),
+        scoringVersion: version,
+        results: [
+          TestNoteResult(
+            hole: 3,
+            breath: 'draw',
+            bendSemitones: 1,
+            heard: true,
+            cents: 90,
+            correct: false,
+          ),
+        ],
+      );
+
+      final old = suggestNextPractice(all, allTestAttempts: [bendTest(1)]);
+      expect(old!.message, isNot(contains('needed the most work')));
+
+      final current = suggestNextPractice(
+        all.where((p) => p.nodeId != 'positions-improvisation').toList(),
+        allTestAttempts: [bendTest(currentTestScoringVersion)],
+      );
+      expect(current!.message, contains('hole 3 draw (the bend)'));
+    });
+
     test('names the weakest missed note from the latest attempt', () {
       final all = [
         _progress('orientation', SkillNodeStatus.completed),

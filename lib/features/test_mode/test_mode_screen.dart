@@ -14,6 +14,9 @@ import '../practice/widgets/cents_gauge.dart';
 /// several targets in one sitting, so each one is kept brisk.
 const _listenSecondsPerTarget = 3;
 
+/// A bend needs time to slide down from the plain note and then settle.
+const _listenSecondsPerBend = 5;
+
 enum _TestPhase { intro, listening, betweenTargets, finished }
 
 /// Test mode (v0.4): a short, **scored** sequence of target notes for one
@@ -83,7 +86,9 @@ class _TestModeScreenState extends ConsumerState<TestModeScreen> {
         _currentIndex = i;
         _phase = _TestPhase.listening;
         _liveCents = null;
-        _secondsRemaining = _listenSecondsPerTarget;
+        _secondsRemaining = _sequence[i].isBend
+            ? _listenSecondsPerBend
+            : _listenSecondsPerTarget;
       });
 
       final result = await _listenForTarget(_sequence[i]);
@@ -348,7 +353,15 @@ class _ListeningView extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
-          CentsGauge(cents: liveCents),
+          if (target.isBend)
+            CentsGauge(
+              cents: liveCents,
+              // Wide enough that the needle moves from the unbent note.
+              maxCents: target.bendSemitones * 100 + 50,
+              inTuneCents: bendToleranceCents,
+            )
+          else
+            CentsGauge(cents: liveCents),
           const SizedBox(height: 16),
           Text(
             'Listening... $secondsRemaining',

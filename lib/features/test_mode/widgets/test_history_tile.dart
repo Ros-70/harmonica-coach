@@ -18,9 +18,15 @@ class TestHistoryTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
         backgroundColor: colors.secondaryContainer,
-        child: Text('${attempt.scorePercent}'),
+        child: Text(
+          attempt.hasWrongBendTargets ? '–' : '${attempt.scorePercent}',
+        ),
       ),
-      title: Text('$correctCount of ${attempt.results.length} notes correct'),
+      title: Text(
+        attempt.hasWrongBendTargets
+            ? 'Not counted — this test asked for the wrong bend depth'
+            : '$correctCount of ${attempt.results.length} notes correct',
+      ),
       subtitle: Text(DateFormat.yMMMd().add_jm().format(attempt.timestamp)),
     );
   }

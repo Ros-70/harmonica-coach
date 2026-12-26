@@ -5,7 +5,7 @@ step by step — and, from Practice mode onward, actually listens to you
 play and tells you how close you are.
 
 **Status:** the full original plan (v0.1 through v1.0) is built. The
-release is `releases/HarmonicaCoach-v1.0.apk` — see
+release is `releases/HarmonicaCoach-v1.0.1.apk` — see
 `releases/RELEASE_NOTES.md` for what's in it and a checklist for trying
 it on your phone.
 
@@ -65,9 +65,7 @@ Quick start, once the toolchain is installed (`scripts/setup_toolchain.sh`):
 
 ```sh
 flutter analyze
-flutter test test/harp_config_test.dart test/scheduling_service_test.dart \
-  test/ingestion_service_test.dart test/yin_pitch_detector_test.dart \
-  test/bend_detection_test.dart test/test_scoring_test.dart
+flutter test $(ls test/*_test.dart | grep -v widget_smoke)
 bash scripts/run_flutter_tests.sh test/widget_smoke_test.dart
 flutter build apk --release
 ```

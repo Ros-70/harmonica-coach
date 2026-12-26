@@ -38,8 +38,8 @@ class TestTarget {
 }
 
 String _bendStepLabel(double semitones) {
-  if (semitones <= 0.5) return 'a half step';
-  if (semitones <= 1.0) return 'a whole step';
+  if (semitones <= 1) return 'a half step';
+  if (semitones <= 2) return 'a whole step';
   return 'a step and a half';
 }
 

@@ -70,13 +70,14 @@ class TestAttemptAdapter extends TypeAdapter<TestAttempt> {
       nodeId: fields[1] as String,
       timestamp: fields[2] as DateTime,
       results: (fields[3] as List).cast<TestNoteResult>(),
+      scoringVersion: fields[4] == null ? 1 : (fields[4] as num).toInt(),
     );
   }
 
   @override
   void write(BinaryWriter writer, TestAttempt obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -84,7 +85,9 @@ class TestAttemptAdapter extends TypeAdapter<TestAttempt> {
       ..writeByte(2)
       ..write(obj.timestamp)
       ..writeByte(3)
-      ..write(obj.results);
+      ..write(obj.results)
+      ..writeByte(4)
+      ..write(obj.scoringVersion);
   }
 
   @override

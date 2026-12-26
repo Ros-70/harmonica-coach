@@ -55,18 +55,40 @@ void main() {
       expect(result.correct, isFalse);
     });
 
-    test('bend target: close to target cents counts as correct regardless of holeMatches', () {
-      final target = TestTarget(tone: _tone(3, Breath.draw), bendSemitones: 1.0);
-      final result = scoreTarget(target, centsSamples: [5, -5, 0]);
+    test('bend target: sliding in from the unbent note, then holding, is correct', () {
+      final target = TestTarget(tone: _tone(3, Breath.draw), bendSemitones: 3);
+      final result = scoreTarget(
+        target,
+        centsSamples: [300, 300, 290, 240, 170, 90, 20, 5, -5, 0, 8, 60, 200],
+      );
 
       expect(result.heard, isTrue);
       expect(result.correct, isTrue);
-      expect(result.bendSemitones, 1.0);
+      expect(result.cents.abs(), lessThan(10));
+      expect(result.bendSemitones, 3);
+    });
+
+    test('bend target: touching the pitch without holding it is not correct', () {
+      final target = TestTarget(tone: _tone(3, Breath.draw), bendSemitones: 2);
+      final result = scoreTarget(
+        target,
+        centsSamples: [200, 200, 120, 10, 0, 90, 200, 200],
+      );
+
+      expect(result.correct, isFalse);
+    });
+
+    test('bend target: too few readings to judge a hold is not correct', () {
+      final target = TestTarget(tone: _tone(3, Breath.draw), bendSemitones: 1);
+      final result = scoreTarget(target, centsSamples: [0, 0]);
+
+      expect(result.heard, isTrue);
+      expect(result.correct, isFalse);
     });
 
     test('bend target: far from target cents is not correct', () {
       final target = TestTarget(tone: _tone(3, Breath.draw), bendSemitones: 1.0);
-      final result = scoreTarget(target, centsSamples: [90, 95, 100]);
+      final result = scoreTarget(target, centsSamples: [90, 95, 100, 95, 90, 92]);
 
       expect(result.correct, isFalse);
     });

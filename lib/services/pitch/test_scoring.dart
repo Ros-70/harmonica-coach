@@ -5,6 +5,8 @@
 /// microphone.
 library;
 
+import 'dart:math' as math;
+
 import '../../data/content/node_test_notes.dart';
 import '../../data/models/test_attempt.dart';
 
@@ -19,6 +21,10 @@ const noteToleranceCents = 25.0;
 /// lesson's own "common mistakes": it often takes weeks of practice) —
 /// a bend target gets a little more leeway.
 const bendToleranceCents = 35.0;
+
+/// How many readings in a row (about 93 ms each, so roughly half a
+/// second) a bend must be held on target to count.
+const bendHoldReadings = 5;
 
 /// Builds one [TestNoteResult] from the raw per-window readings
 /// collected while the player attempted [target].
@@ -47,20 +53,20 @@ TestNoteResult scoreTarget(
     );
   }
 
+  if (target.isBend) return _scoreBend(target, centsSamples);
+
   final averageCents =
       centsSamples.reduce((a, b) => a + b) / centsSamples.length;
-  final tolerance = target.isBend ? bendToleranceCents : noteToleranceCents;
 
   // For a plain note, also require that most of the window actually
   // matched the target hole/breath — a steady, in-tune reading of the
   // *wrong* note shouldn't count as a hit just because it happened to
   // land near some other hole's pitch.
   final holeOk =
-      target.isBend ||
-      (holeMatches.isNotEmpty &&
-          holeMatches.where((m) => m).length * 2 >= holeMatches.length);
+      holeMatches.isNotEmpty &&
+      holeMatches.where((m) => m).length * 2 >= holeMatches.length;
 
-  final correct = holeOk && averageCents.abs() <= tolerance;
+  final correct = holeOk && averageCents.abs() <= noteToleranceCents;
 
   return TestNoteResult(
     hole: target.tone.hole,
@@ -71,3 +77,28 @@ TestNoteResult scoreTarget(
     correct: correct,
   );
 }
+
+/// Scores the best-held stretch of a bend attempt. A player always slides
+/// into a bend from the unbent note, so averaging the whole window (as a
+/// plain note does) would mark a well-landed bend as wrong.
+TestNoteResult _scoreBend(TestTarget target, List<double> centsSamples) {
+  final length = math.min(bendHoldReadings, centsSamples.length);
+  var best = centsSamples.sublist(0, length);
+  for (var i = 1; i + length <= centsSamples.length; i++) {
+    final stretch = centsSamples.sublist(i, i + length);
+    if (_furthestOff(stretch) < _furthestOff(best)) best = stretch;
+  }
+  return TestNoteResult(
+    hole: target.tone.hole,
+    breath: target.tone.breath.name,
+    bendSemitones: target.bendSemitones,
+    heard: true,
+    cents: best.reduce((a, b) => a + b) / best.length,
+    correct:
+        best.length == bendHoldReadings &&
+        _furthestOff(best) <= bendToleranceCents,
+  );
+}
+
+double _furthestOff(List<double> cents) =>
+    cents.map((c) => c.abs()).reduce(math.max);

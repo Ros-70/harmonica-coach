@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Idempotent toolchain bootstrap for Harmonica Coach.
 #
-# Installs Flutter (stable channel) and the Android command-line tools into
+# Installs a pinned Flutter version and the Android command-line tools into
 # the current user's home directory, then points Flutter at the Android SDK.
 # Safe to re-run: every step checks whether its target already exists.
 #
@@ -10,6 +10,8 @@ set -euo pipefail
 
 FLUTTER_HOME="${FLUTTER_HOME:-$HOME/flutter}"
 ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
+# Pinned so a fresh machine builds the same app; raise it deliberately.
+FLUTTER_VERSION="${FLUTTER_VERSION:-3.47.7}"
 CMDLINE_TOOLS_VERSION="11076708" # commandlinetools-linux-${ver}_latest.zip
 CMDLINE_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip"
 
@@ -21,8 +23,8 @@ log() { echo "[setup_toolchain] $*"; }
 if [ -x "$FLUTTER_HOME/bin/flutter" ]; then
   log "Flutter already present at $FLUTTER_HOME — skipping clone."
 else
-  log "Cloning Flutter (stable channel, shallow) into $FLUTTER_HOME ..."
-  git clone -b stable --depth 1 https://github.com/flutter/flutter.git "$FLUTTER_HOME"
+  log "Cloning Flutter $FLUTTER_VERSION (shallow) into $FLUTTER_HOME ..."
+  git clone -b "$FLUTTER_VERSION" --depth 1 https://github.com/flutter/flutter.git "$FLUTTER_HOME"
 fi
 
 export PATH="$FLUTTER_HOME/bin:$PATH"

@@ -13,12 +13,14 @@
   on a 10-hole diatonic harmonica, using a guided skill tree, hand-curated
   content, and a listening engine that hears what you play and gives objective
   feedback.
-- **Status:** v1.0 released (`releases/HarmonicaCoach-v1.0.apk`) — the
+- **Status:** v1.0.1 released (`releases/HarmonicaCoach-v1.0.1.apk`), a
+  fix to the bending targets. An Intermediate/Advanced expansion is
+  approved and under way — see BUILD_LOG.md, "Next". Before that: the
   full original plan (v0.1 through v1.0) is now built, across v0.1-v0.3
   as one development and v0.4+v1.0 as a second. Only v2.x items (out of
   scope per the build brief) remain unbuilt.
 - **Date started:** 23 October 2026
-- **Last updated:** 24 October 2026
+- **Last updated:** 26 December 2026
 
 ## 2. What the app does
 - **Problem it solves:** A true beginner with no musical background and no
@@ -187,9 +189,8 @@
   app (it was only ever on the feature branch until then). A future
   session should keep developing on its own `ccr-*` working branch as
   usual, and merge to `main` again only if asked.
-- **Last commit summary:** Polish round — original app icon, a detailed
-  Help screen, and a stale-text cleanup pass
-- **Last commit date:** 24 October 2026
+- **Last commit summary:** v1.0.1 — correct bend targets and bend scoring
+- **Last commit date:** 26 December 2026
 
 ## 6. Testing
 - **Method:** Automated tests in the cloud build (incl. synthetic-tone tests for
@@ -197,7 +198,7 @@
 - **Emulator/device used:** Pixel 4a emulator (Android 15, API 35); OnePlus 12
 - **What has been tested and works:**
   - `flutter analyze`: clean, no issues (through the v0.4+v1.0 update).
-  - Unit tests (345 as of v1.0): harp frequency→cents math and
+  - Unit tests (353 as of v1.0.1): harp frequency→cents math and
     nearest-tone lookup; the "what to practise next" suggestion rule,
     including its new adaptive cases; YouTube link/id parsing; 280+
     synthetic-signal single-note pitch-detection tests (all 20 notes,
@@ -282,9 +283,16 @@
 | 2026-10-24 | Font size is a single slider (0.85x-1.3x) applied globally via `MediaQuery`/`TextScaler`, not a per-screen setting | One simple control matches how the owner described the request; scoping it per-screen would add real complexity for a benefit the owner didn't ask for. |
 | 2026-10-24 | Practice mode redesign: a short visible countdown + live dial, then one stable averaged verdict, rather than either alone | Owner asked for both a timer-then-single-verdict approach and a real-time dial, and explicitly invited a different implementation if better — combining them (dial live during the countdown, verdict stable after) gives real-time positional feedback without recreating the flickering-text problem the owner reported, since the *text* never changes mid-reading. |
 | 2026-10-24 | Bottom-bar overlap fixed with per-screen `SafeArea(top: false)`, not one app-level `SafeArea` | The bottom navigation shell already reserves its own bottom inset; wrapping the whole app in another `SafeArea` would double-pad every screen under it. Applying it individually to pushed routes and bottom sheets (which don't get the shell's handling) fixes exactly the screens the owner reported without affecting the ones that already worked. |
+| 2026-12-26 | Bend depths are stored in real semitones (1/2/3); tests compare against hand-written published frequencies | v1.0 stored fractions of a whole step (0.5/1/1.5) but read them as semitones, halving every target. The tests used the same numbers, so they could not notice. |
+| 2026-12-26 | A bend is scored on its best-held half second, in a 5-second window | A player always slides into a bend; averaging the slide marked correct bends wrong. |
+| 2026-12-26 | v1.0 bending results are kept but marked "Not counted" (`TestAttempt.scoringVersion`) | They were measured against wrong targets, but deleting the owner's history without asking would be worse. |
+| 2026-12-26 | Owner approved a staged expansion: Beginner = today's app; Intermediate = bend trainer, follow-a-tune, progress tree; Advanced = overblows/overdraws, chords, technique names, name-that-tune, algorithm choice. C harp only | Staged so the owner can try each part on a real harp, which cannot be tested in the cloud. |
+| 2026-12-26 | Flutter pinned to 3.47.7 in `scripts/setup_toolchain.sh` | A bug-fix release should not also change the framework underneath it. |
 
 ## 8. Next session — start here
-- **Where we left off:** every phase in `HARMONICA_BUILD_BRIEF_v1.1.md`
+- **Start with BUILD_LOG.md, "Next"** — it lists the approved stages
+  (v1.1 to v1.3) and replaces the "no next phase" note below.
+- **Where v1.0 left off:** every phase in `HARMONICA_BUILD_BRIEF_v1.1.md`
   (v0.1 through v1.0) is built, checked, and released —
   `releases/HarmonicaCoach-v1.0.apk` is the current deliverable. This
   development is **done**. There is no next phase queued; v2.x items
